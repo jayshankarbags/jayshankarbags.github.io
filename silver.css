@@ -141,6 +141,7 @@ body #account .acc-head{border-radius:14px!important;padding:18px!important;back
 body #account .acc-head :is(h1,h1 span){color:#161d23!important}
 @media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
+ body .live .live-say{align-self:stretch!important}
  body .flag-day img{height:auto!important;aspect-ratio:800/1120!important}
  body .flag-day::after{background:linear-gradient(#0a2246d9,#0a224600 36%)!important}
  body .flag-day .wrap{justify-content:flex-start!important;padding-top:26px!important}
