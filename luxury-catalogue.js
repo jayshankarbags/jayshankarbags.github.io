@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=17";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=18";
 await fontsReady;
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");

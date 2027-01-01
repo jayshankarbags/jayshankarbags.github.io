@@ -1,8 +1,8 @@
 // The stage at the top of the home page: type a shop name and it is printed on a 3D bag at once.
 // The same name, colour and design open on the product page through the "Use this design" button.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=17";
-import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=2";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=18";
+import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=3";
 await fontsReady;
 
 const $=id=>document.getElementById(id),box=$("live");
@@ -12,7 +12,7 @@ const shade=n=>SITE.hex(n)||CLOTH[n]||"#a61b1b",name=()=>$("live-name").value.tr
 const product=()=>SITE.products.find(p=>p.id===state.bag)||SITE.products[0];
 
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-let sharp=Math.min(devicePixelRatio||1,(navigator.hardwareConcurrency||8)<=4?1.25:1.75),slow=0;
+let sharp=Math.min(devicePixelRatio||1,2),slow=0,still=false;
 renderer.setPixelRatio(sharp);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const el=renderer.domElement,stage=$("live-stage");
 el.setAttribute("role","img");el.setAttribute("aria-label","3D bag with your shop name. Drag to rotate.");
@@ -38,8 +38,10 @@ function change(){
 function tick(now){
  requestAnimationFrame(tick);if(now-last<24)return;
  const gap=now-last,dt=Math.min(gap,60);last=now;if(!seen||document.hidden)return;
- slow=gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
- if(slow>3&&sharp>1){slow=0;sharp=sharp>1.3?1.2:1;renderer.setPixelRatio(sharp);}
+ // a slow phone first gets a slightly lighter picture, then a bag that only moves when touched; the print stays sharp.
+ // The first seconds do not count, because the whole page is still loading
+ slow=now>9000&&gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
+ if(slow>4){slow=0;if(sharp>1.5)renderer.setPixelRatio(sharp=1.5);else still=true;}
  if(spin){
   const t=Math.min(1,(now-spin.start)/950),e=t<.5?4*t*t*t:1-(-2*t+2)**3/2;
   angle=spin.from+(spin.to-spin.from)*e;
@@ -49,7 +51,7 @@ function tick(now){
  }
  if(x!==null)return;
  if(Math.abs(speed)>.0002){angle+=speed*dt;speed*=Math.exp(-dt*.004);touched=now;draw();return;} // rolls on after a push
- if(calm)return;
+ if(calm||still)return;
  // otherwise it sways gently, so that the name can always be read
  const wait=now-touched;if(wait<1400)return;
  const home=Math.round((angle-REST)/TURN)*TURN,goal=REST+home+Math.sin((wait-1400)*.0009)*.42;

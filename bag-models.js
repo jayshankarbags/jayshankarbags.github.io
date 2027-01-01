@@ -277,7 +277,7 @@ export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,desi
  return c;
 }
 function faceTexture(THREE,style,colour,print){
- const t=new THREE.CanvasTexture(faceCanvas(style,colour,print));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+ const t=new THREE.CanvasTexture(faceCanvas(style,colour,print));t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
 }
 
 let weave;
@@ -286,14 +286,15 @@ function weaveMap(THREE){
  const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
  x.fillStyle="#808080";x.fillRect(0,0,256,256);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0;i<256;i+=6)for(let j=0;j<256;j+=6){const v=Math.round(90+rnd()*110);x.fillStyle="rgb("+v+","+v+","+v+")";x.beginPath();x.arc(j+(i%12?3:0),i,2.2,0,7);x.fill();}
- weave=new THREE.CanvasTexture(c);weave.wrapS=weave.wrapT=THREE.RepeatWrapping;weave.repeat.set(2,3);return weave;
+ for(let i=0;i<256;i+=8)for(let j=0;j<256;j+=8){const v=Math.round(62+rnd()*26);x.fillStyle="rgb("+v+","+v+","+v+")";x.beginPath();x.arc(j+(i%16?6:2),i+4,2,0,7);x.fill();}
+ weave=new THREE.CanvasTexture(c);weave.wrapS=weave.wrapT=THREE.RepeatWrapping;weave.repeat.set(2.5,3.5);weave.anisotropy=8;return weave;
 }
 
 export function makeBag(THREE,style,colour,print={}){
  if(style==="loop-handle")style="loop";
  const {w,h,b,t}=SHAPES[style],group=new THREE.Group();
- const mat=o=>new THREE.MeshPhysicalMaterial({roughness:.62,clearcoat:.9,clearcoatRoughness:.12,envMapIntensity:.6,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1,...o});
+ // real non-woven cloth: a soft satin surface with small pressed dots, no glassy layer, so the colour stays true
+ const mat=o=>new THREE.MeshStandardMaterial({roughness:.58,envMapIntensity:.34,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1.3,...o});
  const shade=k=>new THREE.Color(colour).multiplyScalar(k);
  const depth=v=>b+(t-b)*v; // v: 0 bottom, 1 top
  const surface=(fn,material,nu=1,nv=12)=>{
@@ -305,8 +306,8 @@ export function makeBag(THREE,style,colour,print={}){
  const trim=print.look&&LOOKS[print.look].trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
  for(const s of [1,-1]){
   const map=s>0||same?front:faceTexture(THREE,style,colour,{lines:print.back||["THANK YOU"],ink:print.ink,res:print.res});
-  const crease=(u,v)=>(Math.sin(u*11+v*4+s)*Math.sin(v*7)*.018+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
-  surface((u,v)=>[(u-.5)*w*s,(v-.5)*h,s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),24,32);
+  const crease=(u,v)=>(Math.sin(u*9+v*5+s)*Math.sin(v*6+u*2)*.05+Math.sin(u*15-v*8)*Math.sin(v*10+1)*.016+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
+  surface((u,v)=>[(u-.5)*w*s,(v-.5)*h,s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),36,44);
  }
  // side gussets with a centre fold
  const fold=style==="d-cut-w"?.18:style==="side-gusset"?.22:style==="box"?.04:.1;
@@ -340,8 +341,8 @@ export function makeStand(THREE,scene){
  g.addColorStop(0,"rgba(45,32,14,1)");g.addColorStop(.45,"rgba(45,32,14,.55)");g.addColorStop(1,"rgba(45,32,14,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
  const map=new THREE.CanvasTexture(c),stand=new THREE.Group();
  const shade=(opacity,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=y;stand.add(m);return m;};
- const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.15:.34,metalness:metal?.9:0,envMapIntensity:metal?2.1:.4}));m.position.y=y;m.castShadow=m.receiveShadow=true;stand.add(m);};
- disc(1.5,1.5,.2,-.1,0xe4e8ec,true);disc(1.56,1.56,.05,-.225,0xffffff,true);disc(1.66,1.7,.13,-.315,0xd3d9de,true); // polished silver
+ const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.3:.34,metalness:metal?.72:0,envMapIntensity:metal?1.5:.4}));m.position.y=y;m.castShadow=m.receiveShadow=true;stand.add(m);};
+ disc(1.5,1.5,.2,-.1,0xeef1f4,true);disc(1.56,1.56,.05,-.225,0xffffff,true);disc(1.66,1.7,.13,-.315,0xd3d9de,true); // polished silver
  const floor=shade(.42,-.386);floor.scale.set(4.1,4.1,1);floor.position.x=.12; // on the ground, around the stand
  const under=shade(.5,.006); // under the bag, turns with it
  scene.add(stand);
@@ -373,8 +374,8 @@ function studioRoom(THREE,renderer){
 }
 // A photo studio: soft boxes that the glossy bag reflects, a main lamp with real shadows and a light from behind.
 export function addLights(THREE,scene,renderer){
- scene.add(new THREE.HemisphereLight(0xffffff,0xa39c8c,.88));
- const key=new THREE.DirectionalLight(0xfff6e6,1.45);key.position.set(-2.6,7.5,4.6);scene.add(key);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xb4b0a8,1.05));
+ const key=new THREE.DirectionalLight(0xfff8ee,2);key.position.set(-4.2,6,4.8);scene.add(key);
  const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(4,2.5,-5);scene.add(rim);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=4;
