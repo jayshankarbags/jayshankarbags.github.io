@@ -1,0 +1,100 @@
+
+/* Premium product typography — shared across shop, product details and catalogue */
+:root{
+  --product-font:'DM Sans','Noto Sans Devanagari',sans-serif;
+  --product-display:'Plus Jakarta Sans','Noto Sans Devanagari',sans-serif;
+}
+.bg-shop .listing-heading h2,
+.bg-shop .shop-hero h1,
+.bg-shop .filter-title h3,
+.bg-shop .item h3,
+.bg-shop .card h3,
+.bg-shop .guru-items h3,
+.pd .pd-info h1,
+.pd .pd-info h2,
+.pd .pd-title,
+.pd .pd-grid h1,
+.catalogue-head h1,
+#catalogue h2,
+#catalogue h3{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-feature-settings:'kern' 1,'liga' 1;
+  text-wrap:balance;
+}
+.bg-shop .item h3,.bg-shop .card h3,.bg-shop .guru-items h3{
+  font-size:clamp(.98rem,1.2vw,1.12rem);
+  line-height:1.32;
+  letter-spacing:-.035em;
+}
+.bg-shop .item p,.bg-shop .card p,.bg-shop .guru-items p,
+.bg-shop .listing-heading p,.bg-shop .shop-hero p,
+.pd .pd-info p,.pd .pd-caption{
+  font-family:var(--product-font);
+  letter-spacing:-.012em;
+  line-height:1.65;
+}
+.bg-shop .item .price,.bg-shop .card .price,.bg-shop .guru-items .price,
+.pd .pd-price,.pd .price{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums lining-nums;
+}
+.bg-shop .item .details-link,.bg-shop .card .details-link,
+.pd .pd-info button,.pd .pd-info .btn,
+#catalogue .btn{
+  font-family:var(--product-font);
+  font-weight:700;
+  letter-spacing:-.01em;
+}
+.bg-shop input,.bg-shop select,.pd input,.pd select,.pd textarea{
+  font-family:var(--product-font);
+}
+@media(max-width:560px){
+  .bg-shop .item h3,.bg-shop .card h3,.bg-shop .guru-items h3{
+    font-size:.94rem;
+    line-height:1.35;
+  }
+}
+
+
+/* Mobile QA fixes from live device screenshots — Dec 2026 */
+@media(max-width:760px){
+  header .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #menu{display:inline-flex!important;align-items:center;justify-content:center;margin-left:auto;min-width:72px}
+  #nav{display:none!important;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 12px}
+  #nav.open{display:grid!important}
+  #nav a{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:9px;background:rgba(255,255,255,.06);font-size:.84rem}
+  #row-dcut.items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #row-dcut .item,#row-dcut .card{min-width:0;width:100%;padding:10px}
+  #row-dcut .item .pic img,#row-dcut .card img{height:150px;object-fit:contain}
+  #catalogue .sizes{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #catalogue .sizecard{min-width:0;width:100%;padding:10px}
+  #catalogue .sizecard h2{font-size:1rem;line-height:1.3}
+  #catalogue .dcut-colour-options{gap:5px}
+  #catalogue .dcut-colour-choice{font-size:.72rem;padding:8px 4px}
+}
+@media(max-width:420px){
+  #row-dcut.items,#catalogue .sizes{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #row-dcut .item,#row-dcut .card,#catalogue .sizecard{padding:8px}
+  #row-dcut .item .pic img,#row-dcut .card img{height:125px}
+  #catalogue .dcut-rotator,#catalogue .dcut-bag-face svg{height:170px}
+  #catalogue .dcut-colour-choice{font-size:.66rem;min-height:42px}
+}
+
+
+/* Luxury catalogue typography: consistent premium type across all pages */
+.lux-cat{font-family:var(--product-font)}
+.lux-cat h1,.lux-cat h2,.lux-cat h3,.lux-cat .lc-config-card h3,
+.lux-cat .lc-size-grid h3,.lux-cat .lc-print-options h3{
+  font-family:var(--product-display);
+  font-weight:800;
+  letter-spacing:-.045em;
+  font-feature-settings:'kern' 1,'liga' 1;
+  text-wrap:balance;
+}
+.lux-cat p,.lux-cat label,.lux-cat button,.lux-cat input,.lux-cat select,
+.lux-cat small,.lux-cat nav a{font-family:var(--product-font)}
+.lux-cat .lc-hero h1 em,.lux-cat .lc-final h2{font-family:var(--product-display)}

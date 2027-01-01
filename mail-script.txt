@@ -1,0 +1,19 @@
+// Jay Shankar Bag Printing: sends order emails from your own Gmail.
+function doPost(e) {
+  try {
+    var m = JSON.parse(e.postData.contents);
+    MailApp.sendEmail({
+      to: m.to || Session.getEffectiveUser().getEmail(),
+      subject: m.subject, body: m.text, htmlBody: m.html || undefined,
+      name: "Jay Shankar Bag Printing"
+    });
+    return answer({ ok: true });
+  } catch (error) { return answer({ ok: false, error: String(error) }); }
+}
+function answer(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+// Run this once to give permission. It sends you a test email.
+function test() {
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), "Test: order emails", "The script can send emails.");
+}
