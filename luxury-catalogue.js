@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=20";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
 await fontsReady;
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
@@ -68,4 +68,3 @@ function quote(){
  window.open("https://wa.me/"+SITE.shop.whatsapp+"?text="+encodeURIComponent(msg),"_blank","noopener");
 }
 $("quoteNow").addEventListener("click",quote);$("finalQuote").addEventListener("click",quote);
-$("printCatalogue").addEventListener("click",()=>window.print());

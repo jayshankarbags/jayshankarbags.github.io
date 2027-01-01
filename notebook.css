@@ -1,0 +1,46 @@
+/* the 3D notebook on the catalogue page (notebook.js) */
+@layer look{
+body.lux-cat main>section.book{padding:28px max(24px,calc((100% - 1192px)/2)) 40px!important;background:#0f4a36!important;color:#fff!important}
+body.lux-cat .book h1{margin:0 0 4px!important;color:#fff!important;font-size:clamp(34px,4vw,52px)!important;line-height:1.12!important}
+body.lux-cat .book>p{margin:0 0 16px!important;color:#dcebdf!important;font-size:18px!important}
+body .book-stage{position:relative!important;height:min(66vh,680px)!important;min-height:460px!important;overflow:hidden!important;border-radius:14px!important;background:#17634a!important}
+body .book-stage>canvas{display:block!important;width:100%!important;height:100%!important;touch-action:pan-y!important;cursor:grab!important;outline-offset:-4px!important}
+body .book-stage>canvas:active{cursor:grabbing!important}
+body .book-stage>img{display:block!important;height:100%!important;width:auto!important;max-width:70%!important;margin:0 auto!important;object-fit:contain!important;background:none!important;border:0!important}
+body .book-stage.flat{display:flex!important;gap:16px!important;padding:16px!important;overflow-x:auto!important;scroll-snap-type:x mandatory!important}
+body .book-stage.flat canvas{flex:none!important;width:auto!important;height:100%!important;scroll-snap-align:center!important;touch-action:auto!important}
+body .book-bar{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:10px 14px!important;align-items:center!important;margin-top:16px!important}
+body .book-bar[hidden]{display:none!important}
+body .book-now{text-align:center!important;line-height:1.3!important}
+body .book-now strong{display:block!important;color:#fff!important;font-size:22px!important}
+body .book-now span{color:#cfe2d4!important;font-size:16px!important}
+body .book-bar>button{min-width:118px!important;min-height:52px!important;padding:0 18px!important;border:2px solid #fff!important;border-radius:10px!important;background:#fff!important;color:#0f4a36!important;font:600 17px Hind,sans-serif!important;cursor:pointer!important}
+body .book-bar>button:disabled{background:none!important;color:#9dbfab!important;border-color:#5f8f79!important;cursor:default!important}
+body .book-do{display:flex!important;flex-wrap:wrap!important;gap:12px!important;justify-content:center!important;align-items:center!important;margin-top:14px!important}
+body.lux-cat .book #book-link{min-height:52px!important;border-color:#ffc629!important;background:#ffc629!important;color:#1a1a12!important;font-size:18px!important}
+body.lux-cat .book :is(#book-jump,#printCatalogue){min-height:52px!important;width:auto!important;max-width:100%!important;margin:0!important;padding:0 14px!important;border:1.5px solid #8fb7a1!important;border-radius:10px!important;background:#0c3d2c!important;color:#fff!important;font:500 16px Hind,sans-serif!important}
+body .book :focus-visible{outline:3px solid #ffc629!important;outline-offset:3px!important}
+body #book-print{display:none!important}
+@media(max-width:860px){
+ body.lux-cat main>section.book{padding:10px 0 26px!important}
+ body.lux-cat .book :is(h1,.book-hint){padding:0 16px!important}
+ body.lux-cat .book h1{margin:0!important;font-size:26px!important}
+ body.lux-cat .book>p{margin-bottom:8px!important;font-size:15px!important}
+ body .book-stage{height:min(128vw,calc(100svh - 312px))!important;min-height:390px!important;border-radius:0!important}
+ body .book-bar{padding:0 16px!important;margin-top:12px!important;gap:8px!important}
+ body .book-bar>button{min-width:92px!important;padding:0 10px!important}
+ body .book-now strong{font-size:18px!important}
+ body .book-do{padding:0 16px!important}
+ body .book-do .btn{flex:1 1 100%!important}
+ body .book-do :is(select,button){flex:1 1 40%!important}
+}
+@media print{
+ body.lux-cat>*:not(main),body.lux-cat main>section:not(.book),body.lux-cat .book>*:not(#book-print){display:none!important}
+ body.lux-cat main>section.book{padding:0!important;background:none!important}
+ body.lux-cat #book-print{display:block!important}
+ body.lux-cat #book-print img{display:block!important;width:100%!important;height:calc(100vh - 2px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;break-after:page}
+ body.lux-cat #book-print img:last-child{break-after:auto}
+ html,body.lux-cat,body.lux-cat main{margin:0!important;padding:0!important;min-height:0!important;background:#fff!important}
+ @page{size:A4 portrait;margin:8mm}
+}
+}

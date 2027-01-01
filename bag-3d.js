@@ -1,6 +1,6 @@
 // Bag Studio 3D preview on the product page. Uses the same realistic models as the catalogue.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=20";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
 await fontsReady;
 
 const stage=document.getElementById("stage");
@@ -28,7 +28,7 @@ if(stage){try{
   requestAnimationFrame(turn);if(now-last<30)return;
   const gap=now-last,dt=Math.min(gap,60);last=now;if(!seen||x!==null)return;
   // a slow phone gets a lighter picture, so that buttons keep answering quickly
-  slow=now>9000&&gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
+  slow=now>6000&&gap>55&&gap<1500?slow+1:Math.max(0,slow-1);
   if(slow>4){slow=0;if(sharp>1.5)renderer.setPixelRatio(sharp=1.5);else still=true;}
   if(goal!==null){angle+=(goal-angle)*Math.min(1,dt*.009);if(Math.abs(goal-angle)<.01)goal=null;draw();}
   else if(!calm&&!still&&now>hold&&!typing()){angle+=dt*.0007;draw();}

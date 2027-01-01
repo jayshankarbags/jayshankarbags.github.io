@@ -299,19 +299,23 @@ function weaveMap(THREE){
  weave=new THREE.CanvasTexture(c);weave.wrapS=weave.wrapT=THREE.RepeatWrapping;weave.repeat.set(2.5,3.5);weave.anisotropy=8;return weave;
 }
 
+// the cloth shapes are worked out once for each bag type and then shared by every colour and print
+const shapes=new Map();
 export function makeBag(THREE,style,colour,print={}){
  if(style==="loop-handle")style="loop";
  const {w,h,b,t}=SHAPES[style],group=new THREE.Group();
  // real non-woven cloth: a soft satin surface with small pressed dots, no glassy layer, so the colour stays true
- const mat=o=>new THREE.MeshStandardMaterial({roughness:.58,envMapIntensity:.34,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1.3,...o});
+ const mat=o=>new THREE.MeshStandardMaterial({roughness:.58,envMapIntensity:.34,side:THREE.DoubleSide,...(print.res>=768?{bumpMap:weaveMap(THREE),bumpScale:1.3}:{}),...o}); // the small dots are not visible on small cards
  const shade=k=>new THREE.Color(colour).multiplyScalar(k);
  const depth=v=>b+(t-b)*v; // v: 0 bottom, 1 top
  const [swell,pull,hang]=SOFT[style],full=v=>Math.sin(Math.PI*Math.max(0,v)**.62),side=v=>w/2*(1-pull*full(v)),drop=(u,v)=>hang*(u*2-1)**4*v**4;
- const surface=(fn,material,nu=1,nv=12,tone)=>{
+ let part=0;const surface=(fn,material,nu=1,nv=12,tone)=>{
+  if(tone)material.vertexColors=true;
+  const key=style+part++,ready=shapes.get(key);if(ready){group.add(new THREE.Mesh(ready,material));return;}
   const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position,c=tone&&new Float32Array(p.count*3);
   for(let i=0;i<p.count;i++){const u=p.getX(i)+.5,v=p.getY(i)+.5;p.setXYZ(i,...fn(u,v));if(c)c.fill(tone(u,v),i*3,i*3+3);}
-  if(c){g.setAttribute("color",new THREE.BufferAttribute(c,3));material.vertexColors=true;}
-  g.computeVertexNormals();group.add(new THREE.Mesh(g,material));
+  if(c){g.setAttribute("color",new THREE.BufferAttribute(c,3));}
+  g.computeVertexNormals();g.userData.shared=true;shapes.set(key,g);group.add(new THREE.Mesh(g,material));
  };
  // front and back panels (cut-outs are transparent in the texture)
  const trim=print.look?LOOKS[print.look].trim:print.trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
@@ -320,7 +324,7 @@ export function makeBag(THREE,style,colour,print={}){
   const folds=(u,v)=>{let z=0;for(const [a,b,c,d,high,wide] of FOLDS){const x=s>0?u:1-u,dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(v-b)*dy)/(dx*dx+dy*dy))),far=Math.hypot(x-a-t*dx,v-b-t*dy);z+=high*1.35*Math.exp(-((far/wide)**2))*Math.sin(Math.PI*(.15+t*.7));}return z*(style==="box"?.6:1);};
   const wave=(u,v)=>Math.sin(u*9+v*5+s)*Math.sin(v*6+u*2)*.03+(style==="drawstring"?Math.sin(u*58)*.05*Math.max(0,v*4-3)**2:0);
   const crease=(u,v)=>{const m=Math.sin(u*Math.PI);return swell*full(v)*m**.75+(folds(u,v)+wave(u,v))*Math.min(1,m*2.2);};
-  surface((u,v)=>[(u*2-1)*side(v)*s,(v-.5)*h-drop(u,v),s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),56,68,
+  surface((u,v)=>[(u*2-1)*side(v)*s,(v-.5)*h-drop(u,v),s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),40,48,
    (u,v)=>1+Math.max(-.2,Math.min(.06,folds(u,v)*5))-.2*(1-v)**7-.1*Math.abs(u*2-1)**12);
  }
  // side gussets with a centre fold
@@ -379,7 +383,7 @@ export function makeStand(THREE,scene){
 
 // frees the shapes and pictures. The materials are left alone: disposing them makes the phone compile the same shaders again for the next bag
 export function disposeBag(group){
- while(group.children.length){const o=group.children.pop();if(o.isGroup){disposeBag(o);continue;}o.geometry?.dispose();o.material?.map?.dispose();}
+ while(group.children.length){const o=group.children.pop();if(o.isGroup){disposeBag(o);continue;}if(!o.geometry?.userData.shared)o.geometry?.dispose();o.material?.map?.dispose();}
 }
 
 // the room that the bags reflect; made once for each renderer because it takes time
@@ -400,9 +404,14 @@ export function addLights(THREE,scene,renderer){
  scene.add(new THREE.HemisphereLight(0xffffff,0xa59e95,.9));
  const key=new THREE.DirectionalLight(0xfff8ee,2.5);key.position.set(-5.4,5.6,4);scene.add(key);
  const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(4.6,2,6);scene.add(fill); // keeps the true colour when the bag faces right
- const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(4,2.5,-5);scene.add(rim);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=4;
  Object.assign(key.shadow.camera,{left:-3.2,right:3.2,top:3.6,bottom:-3.6,near:1,far:18});
+ // working out the shadow costs a third of each picture, so it is only redone for another bag or after a few degrees of turning
+ renderer.shadowMap.autoUpdate=false;let shown=null,turned=0;
+ scene.onBeforeRender=()=>{
+  const holder=scene.children.find(o=>o.children[0]?.userData.floor!==undefined),bag=holder?.children[0];
+  if(!bag||bag!==shown||Math.abs(holder.rotation.y-turned)>.05){shown=bag;turned=holder?.rotation.y;renderer.shadowMap.needsUpdate=true;}
+ };
  scene.environment=studioRoom(THREE,renderer);
 }

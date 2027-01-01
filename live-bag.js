@@ -1,8 +1,8 @@
 // The stage at the top of the home page: type a shop name and it is printed on a 3D bag at once.
 // The same name, colour and design open on the product page through the "Use this design" button.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=20";
-import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=5";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
+import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=6";
 await fontsReady;
 
 const $=id=>document.getElementById(id),box=$("live");
@@ -37,12 +37,12 @@ function change(){
  spin={from:angle,to:REST+TURN*(Math.floor((angle-REST)/TURN)+1),start:performance.now(),built:false};
 }
 function tick(now){
- requestAnimationFrame(tick);if(now-last<24)return;
+ requestAnimationFrame(tick);if(now-last<(spin||Math.abs(speed)>.0002?15:30))return;
  const gap=now-last,dt=Math.min(gap,60);last=now;if(!seen||document.hidden)return;
  guide(now);
  // a slow phone first gets a slightly lighter picture, then a bag that only moves when touched; the print stays sharp.
  // The first seconds do not count, because the whole page is still loading
- slow=now>9000&&gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
+ slow=now>6000&&gap>55&&gap<1500?slow+1:Math.max(0,slow-1);
  if(slow>4){slow=0;if(sharp>1.5)renderer.setPixelRatio(sharp=1.5);else still=true;}
  if(spin){
   const t=Math.min(1,(now-spin.start)/950),e=t<.5?4*t*t*t:1-(-2*t+2)**3/2;

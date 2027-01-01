@@ -1,0 +1,318 @@
+// The catalogue as a real 3D notebook: wire binding, sheets that bend when they turn, and a 3D bag that rises from each bag page.
+// The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
+// Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
+
+const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units
+const INK="#1d2b52",SOFT="#4b5876",RED="#b3261e",SIGN='"Yatra One","Tiro Devanagari Marathi",serif',BODY='Hind,Mukta,sans-serif';
+const t=text=>{try{return translate(String(text));}catch(e){return String(text);}};
+
+// ---- pictures
+const pictures=new Map();
+function picture(src,done){
+ let p=pictures.get(src);
+ if(!p){p={img:new Image(),ready:false,jobs:new Set()};p.img.crossOrigin="anonymous";p.img.onload=()=>{p.ready=true;p.jobs.forEach(j=>j());p.jobs.clear();};p.img.src=src;pictures.set(src,p);}
+ if(p.ready)return p.img;
+ if(done)p.jobs.add(done);return null;
+}
+const allLoaded=()=>Promise.all([...pictures.values()].map(p=>p.ready?0:new Promise(r=>{p.img.addEventListener("load",r);p.img.addEventListener("error",r);setTimeout(r,8000);})));
+function contain(x,img,l,top,w,h){const k=Math.min(w/img.width,h/img.height);x.drawImage(img,l+(w-img.width*k)/2,top+(h-img.height*k)/2,img.width*k,img.height*k);}
+function cover(x,img,l,top,w,h){const k=Math.max(w/img.width,h/img.height);x.save();x.beginPath();x.rect(l,top,w,h);x.clip();x.drawImage(img,l+(w-img.width*k)/2,top+(h-img.height*k)/2,img.width*k,img.height*k);x.restore();}
+
+// ---- writing on paper
+const LINE=54;
+function write(x,text,l,y,max,{font=BODY,px=42,weight="500",ink=INK,align="left",lines=9,step=LINE}={}){
+ x.font=(font===SIGN?"":weight)+" "+px+"px "+font;x.fillStyle=ink;x.textAlign=align;x.textBaseline="alphabetic";
+ const rows=[];let row="";
+ for(const word of String(text).split(/\s+/)){const next=row?row+" "+word:word;if(row&&x.measureText(next).width>max){rows.push(row);row=word;}else row=next;}
+ rows.push(row);rows.slice(0,lines).forEach((r,i)=>x.fillText(r,l,y+i*step,max));
+ return y+Math.min(rows.length,lines)*step;
+}
+function paper(x,left){ // left: this page lies left of the wire
+ x.fillStyle="#fffdf5";x.fillRect(0,0,W,H);
+ x.fillStyle="#b4cde6";for(let y=190;y<H-50;y+=LINE)x.fillRect(0,y,W,2);
+ x.fillStyle="#e79a95";x.fillRect(left?W-112:110,0,3,H);
+ const g=x.createLinearGradient(left?W:0,0,left?W-150:150,0);g.addColorStop(0,"rgba(70,50,20,.20)");g.addColorStop(1,"rgba(70,50,20,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle="#3a3f45";for(let i=0;i<RINGS;i++){const y=(i+.5)*H/RINGS;for(const d of [-9,9]){x.beginPath();x.arc(left?W-30:30,y+d,6.5,0,7);x.fill();}}
+ return left?{l:44,r:W-140}:{l:140,r:W-44};
+}
+const RINGS=14;
+function heading(x,text,b){write(x,t(text),b.l,172,b.r-b.l,{font:SIGN,px:72,lines:1});x.strokeStyle=RED;x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(b.l,206);x.quadraticCurveTo((b.l+b.r)/2,194,b.l+Math.min(430,b.r-b.l),205);x.stroke();}
+const foot=(x,n,b,left)=>write(x,String(n),left?b.l:b.r,H-22,200,{px:34,ink:SOFT,align:left?"left":"right"});
+const PANEL={y:236,h:492};
+
+// ---- the pages
+function bagPage(p){
+ const bagPicture="book-"+p.shape+".webp";
+ return {title:p.name,link:"product.html?id="+encodeURIComponent(p.id),button:"Order this bag",shape:p.shape,
+  draw(x,b,again,popped){
+   heading(x,p.name,b);
+   const g=x.createLinearGradient(0,PANEL.y,0,PANEL.y+PANEL.h),c=TINT[p.shape]||"#a61b1b";g.addColorStop(0,c+"2b");g.addColorStop(.72,c+"55");g.addColorStop(.721,c+"8c");g.addColorStop(1,c+"66");
+   x.fillStyle="#fffdf5";x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);x.fillStyle=g;x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);
+   if(!popped){const img=picture(bagPicture,again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
+   let y=write(x,t(p.desc),b.l,PANEL.y+PANEL.h+58,b.r-b.l,{lines:4});
+   const sizes=SITE.shopSizes(p),low=Math.min(...sizes.map(s=>s.bulk).filter(Number));
+   write(x,sizes.length&&isFinite(low)?t("From "+SITE.money(low)+" / bag"):t("Ask for rate"),b.l,1092,b.r-b.l,{font:SIGN,px:58,ink:RED,lines:1});
+  }};
+}
+const TINT={"d-cut":"#a61b1b","u-cut":"#c2410c","loop-handle":"#1c3f94",box:"#d9a400","side-gusset":"#14603a",drawstring:"#5b2a78"};
+function ratePage(p){
+ return {title:"Sizes and rates",link:"calculator.html",button:"Calculate your rate",draw(x,b){
+  heading(x,"Sizes and rates",b);write(x,t(p.name),b.l,280,b.r-b.l,{px:42,weight:"600"});
+  const mid=b.l+360;x.fillStyle=INK;x.fillRect(b.l,312,b.r-b.l,66);
+  write(x,t("Size"),b.l+22,358,300,{px:38,weight:"600",ink:"#fff"});write(x,t("1,000 bags"),b.r-22,358,340,{px:38,weight:"600",ink:"#fff",align:"right"});
+  SITE.shopSizes(p).slice(0,9).forEach((s,i)=>{const y=450+i*70;if(i%2===0){x.fillStyle="#1d2b5212";x.fillRect(b.l,y-48,b.r-b.l,70);}write(x,t(SITE.niceSize(s.size)),b.l+22,y,330,{px:42,lines:1});write(x,Number(s.bulk)?t(SITE.money(s.bulk)+" / bag"):t("Ask for rate"),b.r-22,y,330,{px:44,weight:"700",ink:RED,align:"right",lines:1});});
+  write(x,t("Rates are approximate. We confirm the final rate in your quotation."),b.l,1066,b.r-b.l,{px:36,ink:SOFT,lines:2});
+ }};
+}
+function pages(){
+ const bags=SITE.visible,list=[],grid=(x,items,top,cols,w,h,b,one)=>items.forEach((it,i)=>one(it,b.l+i%cols*((b.r-b.l-w)/(cols-1)),top+Math.floor(i/cols)*h));
+ list.push({title:"In this book",link:"products.html",button:"Shop all",rows:[],draw(x,b){
+  heading(x,"In this book",b);this.rows=[];
+  list.slice(1).forEach((p,i)=>{const y=298+i*66;if(y>1130)return;
+   write(x,t(p.title),b.l,y,b.r-b.l-90,{px:42,lines:1});write(x,String(i+2),b.r,y,80,{px:42,weight:"700",ink:RED,align:"right"});
+   x.strokeStyle="#9fb0c8";x.lineWidth=2;x.setLineDash([3,9]);x.beginPath();x.moveTo(b.l,y+14);x.lineTo(b.r,y+14);x.stroke();x.setLineDash([]);
+   this.rows.push([y-46,y+20,i+1]);});
+ }});
+ bags.forEach(p=>list.push(bagPage(p)));
+ bags.filter(p=>SITE.shopSizes(p).length).forEach(p=>list.push(ratePage(p)));
+ list.push({title:"Colours",link:"index.html#colours",button:"See all colours",draw(x,b,again){
+  heading(x,"Colours",b);
+  grid(x,SITE.colours.slice(0,12),240,3,222,226,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=3",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
+ }});
+ const ready=SITE.styles.map(s=>{const d=SITE_DESIGNS[s.design];return d&&{caption:s.caption,src:d.look?"book-look-"+d.look+".webp":d.src};}).filter(s=>s?.src).slice(0,6);
+ if(ready.length)list.push({title:"Ready designs",link:"product.html?id=d-cut#customizer",button:"Design your bag",draw(x,b,again){
+  heading(x,"Ready designs",b);
+  grid(x,ready,240,2,342,304,b,(s,l,top)=>{x.fillStyle="#1d2b5214";x.fillRect(l,top,342,284);const img=picture(s.src,again);if(img)contain(x,img,l+4,top+6,334,212);write(x,t(s.caption),l+171,top+250,326,{px:29,weight:"600",align:"center",lines:2,step:30});});
+ }});
+ const work=SITE.work.filter(w=>w.photo).slice(0,4);
+ if(work.length)list.push({title:"Our real work",link:"index.html#work",button:"See all photos",draw(x,b,again){
+  heading(x,"Our real work",b);
+  grid(x,work,250,2,342,452,b,(w,l,top)=>{x.save();x.shadowColor="rgba(30,25,15,.4)";x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle="#fff";x.fillRect(l,top,342,428);x.restore();const img=picture(SITE.photo(w.photo),again);if(img)cover(x,img,l+14,top+14,314,340);write(x,t(w.caption),l+171,top+402,314,{px:32,weight:"600",align:"center",lines:1});});
+ }});
+ list.push({title:"How to order",link:"contact.html",button:"Request a quote",draw(x,b){
+  heading(x,"How to order",b);let y=310;
+  [["Tell us what you need","Bag, size, colour and quantity. Minimum 500 bags for each size and colour."],["See the design first","Printing starts after you say yes."],["Pay the advance",t("An advance to start, the rest when your bags are sent.")],["Get your bags","In about 10 days."]].forEach(([head,text],i)=>{
+   x.fillStyle=RED;x.beginPath();x.arc(b.l+34,y-16,34,0,7);x.fill();write(x,String(i+1),b.l+34,y,60,{px:44,weight:"700",ink:"#fff",align:"center"});
+   write(x,t(head),b.l+92,y,b.r-b.l-92,{px:46,weight:"700",lines:1});y=write(x,t(text),b.l+92,y+LINE,b.r-b.l-92,{px:38,ink:SOFT,lines:3,step:50})+62;});
+ }});
+ list.push({title:"Talk to us",whatsapp:true,link:"https://wa.me/"+SITE.shop.whatsapp,button:"Send a WhatsApp message",draw(x,b,again){
+  heading(x,"Talk to us",b);const img=picture("icon-512.png?v=4",again);if(img){x.save();x.beginPath();x.roundRect(b.l,250,250,250,34);x.clip();x.drawImage(img,b.l,250,250,250);x.restore();}
+  write(x,"Jay Shankar",b.l+285,360,b.r-b.l-285,{font:SIGN,px:66,lines:1});write(x,"Bag Printing",b.l+285,425,b.r-b.l-285,{px:44,ink:SOFT,lines:1});
+  write(x,SITE.shop.phone,b.l,612,b.r-b.l,{font:SIGN,px:78,ink:RED,lines:1});
+  let y=write(x,t(SITE.shop.address),b.l,712,b.r-b.l,{px:42,lines:4});write(x,t(SITE.shop.hours),b.l,y+48,b.r-b.l,{px:42,weight:"600",lines:2});
+ }});
+ return list;
+}
+function coverFace(x,again){
+ x.fillStyle="#131315";x.fillRect(0,0,W,H);
+ let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let i=0;i<9000;i++){x.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.35)";x.fillRect(rnd()*W,rnd()*H,3,2);}
+ x.strokeStyle="#c79a4d";x.lineWidth=4;x.strokeRect(78,38,W-116,H-76);x.lineWidth=1.5;x.strokeRect(90,50,W-140,H-100);
+ const mid=(78+W-38)/2,img=picture("logo-gold.webp",again);if(img)contain(x,img,130,150,W-210,600);
+ write(x,t("Bag catalogue"),mid,912,W-180,{font:SIGN,px:92,ink:"#ecc983",align:"center",lines:1});
+ write(x,SITE.shop.phone,mid,1016,W-180,{px:50,weight:"600",ink:"#fff",align:"center"});write(x,t(SITE.shop.short),mid,1080,W-180,{px:38,ink:"#d8d2c5",align:"center",lines:1});
+}
+function endPaper(x){x.fillStyle="#10295c";x.fillRect(0,0,W,H);x.strokeStyle="#ffffff26";x.lineWidth=4;x.lineJoin="round";for(let r=0;r<11;r++)for(let c=0;c<8;c++){const l=30+c*118+(r%2?59:0),y=50+r*108;x.strokeRect(l,y,46,48);x.beginPath();x.arc(l+23,y,13,Math.PI,0);x.stroke();}}
+function face(pageAt,left,again,popped){
+ const c=document.createElement("canvas");c.width=W;c.height=H;paint(c,pageAt,left,again,popped);return c;
+}
+function paint(c,at,left,again,popped){
+ const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.setLineDash([]);
+ if(at==="cover")return coverFace(x,again);if(at==="end")return endPaper(x);
+ const b=paper(x,left);if(typeof at==="number"&&PAGES[at]){PAGES[at].draw(x,b,again,popped);foot(x,at+1,b,left);}
+}
+let PAGES=[];
+
+async function start(){
+ await Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]);
+ await Promise.race([Promise.all([document.fonts.load('40px '+SIGN,"अa"),document.fonts.load("500 40px Hind","अa"),document.fonts.load("600 40px Hind","अa"),document.fonts.load("700 40px Hind","अa")]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+ PAGES=pages();
+ const renderer=new THREE.WebGLRenderer({antialias:true});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const scene=new THREE.Scene();addLights(THREE,scene,renderer);scene.onBeforeRender=()=>{};
+ const camera=new THREE.PerspectiveCamera(28,1,.1,60),book=new THREE.Group();book.rotation.x=-.4;scene.add(book);
+ const key=scene.children.find(o=>o.castShadow);key.intensity=1.68;for(const o of scene.children){if(o.isHemisphereLight)o.intensity=.8;else if(o.isDirectionalLight&&o!==key)o.intensity=.28;} // white paper must not glare
+ key.position.set(-3.6,6,7);key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4.6,right:4.6,top:4,bottom:-4,near:1,far:20});key.shadow.normalBias=.035;
+ const el=renderer.domElement;el.tabIndex=0;el.setAttribute("role","img");
+
+ const plain=color=>new THREE.MeshStandardMaterial({color,roughness:.92,envMapIntensity:.25});
+ const add=(g,m,x=0,y=0,z=0,to=book)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;to.add(o);return o;};
+ // the green cutting mat of a print shop
+ const mat=document.createElement("canvas");mat.width=mat.height=512;{const x=mat.getContext("2d");x.fillStyle="#17634a";x.fillRect(0,0,512,512);x.strokeStyle="rgba(214,240,205,.24)";x.lineWidth=1.5;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,512);x.moveTo(0,i*64);x.lineTo(512,i*64);x.stroke();}x.strokeStyle="rgba(226,246,214,.5)";x.lineWidth=3;x.strokeRect(0,0,512,512);}
+ const matMap=new THREE.CanvasTexture(mat);matMap.colorSpace=THREE.SRGBColorSpace;matMap.wrapS=matMap.wrapT=THREE.RepeatWrapping;matMap.repeat.set(18,14);matMap.anisotropy=8;
+ add(new THREE.PlaneGeometry(36,28),new THREE.MeshStandardMaterial({map:matMap,roughness:.95,envMapIntensity:.2}),0,0,-.12).castShadow=false;
+
+ // ---- sheets
+ let wide=false,sheets=[],turned=0,last=0,rings=null,blocks={},board=null;
+ const blank={};const blankMap=left=>blank[left]||(blank[left]=texture(face(null,left)));
+ function texture(c){const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;m.anisotropy=8;return m;}
+ const where=p=>p<0?0:wide?(p%2?1+(p+1)/2:1+p/2):p+1; // how many sheets are turned when page p can be read
+ const NX=20,NY=8;
+ function sheet(i){
+  const s={i,a:0,front:i===0?"cover":wide?(i-1)*2:i-1,back:i===0?"end":wide?(i-1)*2+1:null,tween:null,maps:{}};
+  if(i===0){
+   s.pivot=new THREE.Group();book.add(s.pivot);const edge=plain("#1b1b1d");s.fm=new THREE.MeshStandardMaterial({roughness:.62,envMapIntensity:.7});s.bm=plain("#fff");
+   add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),[edge,edge,edge,edge,s.fm,s.bm],GAP+(PW+.06)/2,0,0,s.pivot);s.parts=[s.pivot];
+  }else{
+   const g=new THREE.PlaneGeometry(1,1,NX,NY),g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute("position",g.attributes.position);g2.setAttribute("normal",g.attributes.normal);
+   const uv=g.attributes.uv.clone();for(let k=0;k<uv.count;k++)uv.setX(k,1-uv.getX(k));g2.setAttribute("uv",uv);
+   s.fm=plain("#fff");s.bm=plain("#fff");s.bm.side=THREE.BackSide;s.fm.shadowSide=THREE.DoubleSide;
+   const A=add(g,s.fm),B=add(g2,s.bm);B.castShadow=false;A.frustumCulled=B.frustumCulled=false;s.g=g;s.parts=[A,B];
+  }
+  return s;
+ }
+ const high=(s)=>{const n=sheets.length;return [(n-s.i)*THICK,(s.i+1)*THICK];};
+ function pose(s){
+  const [right,left]=high(s),k=s.a/Math.PI,z=right+(left-right)*k;
+  if(s.pivot){s.pivot.rotation.y=-s.a;s.pivot.position.z=right+.03+(-.03-right)*k;return;}
+  const p=s.g.attributes.position,lift=Math.sin(s.a),step=PW/NX;
+  for(let r=0;r<=NY;r++){
+   const a=Math.max(0,Math.min(Math.PI,s.a+lift*.24*(r/NY-.5))); // the lower corner goes first, as under a finger
+   let x=Math.cos(a)*GAP,d=Math.sin(a)*GAP;
+   for(let c=0;c<=NX;c++){p.setXYZ(r*(NX+1)+c,x,PH/2-r/NY*PH,z+Math.max(0,d));const f=a+Math.sin(a)*1.15*((c+.5)/NX-.5);x+=Math.cos(f)*step;d+=Math.sin(f)*step;}
+  }
+  p.needsUpdate=true;s.g.computeVertexNormals();s.g.attributes.normal.needsUpdate=true;
+ }
+ function dress(s,side){ // gives a sheet its drawn page
+  if(s.maps[side])return;const at=s[side],left=side==="back",m=side==="front"?s.fm:s.bm;
+  if(at===null||(typeof at==="number"&&at>=PAGES.length)){m.map=blankMap(left);m.needsUpdate=true;s.maps[side]={blank:true};return;}
+  const c=document.createElement("canvas");c.width=W;c.height=H;const map=texture(c),rec=s.maps[side]={c,map,popped:false};
+  rec.paint=()=>{paint(c,at,left,rec.paint,rec.popped);map.needsUpdate=true;dirty=true;};
+  rec.paint();m.map=map;m.needsUpdate=true;
+ }
+ function undress(s,side){const r=s.maps[side];if(!r)return;delete s.maps[side];if(r.map){r.map.dispose();r.c.width=1;}const m=side==="front"?s.fm:s.bm;m.map=s.i?blankMap(side==="back"):null;m.needsUpdate=true;}
+ // only the pages near the open one keep a picture, so the phone does not run out of memory
+ function stock(){
+  sheets.forEach(s=>{const busy=s.tween||s.held,f=Math.abs(s.i-turned)<=1||busy,b=(wide||s.i===0)&&(s.i===turned-1||s.i===turned||s.i===turned-2||busy);
+   if(f)dress(s,"front");else undress(s,"front");if(b||(!wide&&s.i))dress(s,"back");else undress(s,"back");
+   const rest=s.a===0||s.a===Math.PI,show=!rest||s.i===turned||s.i===turned-1||s.i===turned+1||s.i===turned-2||s.i===0;s.parts.forEach(o=>{o.visible=show;});});
+  const n=sheets.length,still=sheets.filter(s=>s.i>turned+1).length,gone=Math.max(0,turned-3);
+  blocks.right.visible=still>0;blocks.right.scale.z=Math.max(.001,still*THICK);blocks.right.position.z=still*THICK/2;
+  blocks.left.visible=gone>0;blocks.left.scale.z=Math.max(.001,gone*THICK);blocks.left.position.z=THICK*1.6+gone*THICK/2;
+ }
+ function build(at=sheets.length?reading():-1){
+  sheets.forEach(s=>{undress(s,"front");undress(s,"back");s.parts.forEach(o=>o.removeFromParent());});dropBags();
+  const n=1+(wide?Math.ceil(PAGES.length/2):PAGES.length);sheets=Array.from({length:n},(_,i)=>null);for(let i=0;i<n;i++)sheets[i]=sheet(i);
+  last=wide?(PAGES.length%2?n-1:n):n-1;
+  if(!blocks.right){const g=new THREE.BoxGeometry(PW,PH,1),m=plain("#efe8d6");blocks.right=add(g,m,GAP+PW/2);blocks.left=add(g,m,-GAP-PW/2);board=add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),plain("#1b1b1d"),GAP+(PW+.06)/2,0,-.05);
+   const wire=new THREE.TorusGeometry(.17,.017,10,28),steel=new THREE.MeshStandardMaterial({color:"#dfe4e8",metalness:.85,roughness:.28,envMapIntensity:1.5});rings=new THREE.InstancedMesh(wire,steel,RINGS*2);rings.castShadow=true;const q=new THREE.Matrix4().makeRotationX(Math.PI/2);for(let i=0;i<RINGS*2;i++){const d=i%2?.03:-.03;q.setPosition(0,PH/2-(Math.floor(i/2)+.5)*PH/RINGS+d,0);rings.setMatrixAt(i,q);}book.add(rings);}
+  rings.position.z=n*THICK*.5+.02;
+  turned=where(at);sheets.forEach(s=>{s.a=s.i<turned?Math.PI:0;pose(s);});stock();settle();
+ }
+ const reading=()=>turned===0?-1:wide?Math.min(PAGES.length-1,(turned-1)*2):turned-1;
+
+ // ---- the 3D bags that rise from the open pages
+ const bags=[];
+ function dropBags(){while(bags.length){const b=bags.pop();disposeBag(b.group);b.group.removeFromParent();if(b.rec.map&&b.rec.popped){b.rec.popped=false;if(b.rec.c.width>1)b.rec.paint();}}}
+ function raise(at,rec,left,z){
+  const p=PAGES[at];if(!p?.shape||!rec?.map)return;
+  const group=new THREE.Group(),colour={"loop-handle":"#1c3f94",box:"#f2c417"}[p.shape]||TINT[p.shape],bag=makeBag(THREE,p.shape,SITE.hex?colour:colour,{shop:true,res:768}),tall=bag.userData.top-bag.userData.floor,k=1.3/tall;
+  bag.position.y-=(bag.userData.top+bag.userData.floor)/2;group.add(bag);group.position.set((left?-1:1)*(GAP+PW*(left?(W-(44+W-140)/2)/W:(140+W-44)/2/W)),PH/2-(PANEL.y+PANEL.h*.5)/H*PH-.13,z+.42);
+  group.scale.setScalar(.001);book.add(group);bags.push({group,rec,k,z,born:performance.now()});
+  rec.popped=true;rec.paint();
+ }
+ function settle(){
+  dropBags();const now=sheets[turned],before=sheets[turned-1];
+  if(now&&typeof now.front==="number")raise(now.front,now.maps.front,false,high(now)[0]);
+  if(wide&&before&&typeof before.back==="number")raise(before.back,before.maps.back,true,high(before)[1]);
+  awake=performance.now();label();dirty=true;
+ }
+
+ // ---- turning
+ let dirty=true,awake=0,aim=null,centre=null;
+ function turn(s,to,wait=0,time=900){s.tween={from:s.a,to,start:performance.now()+wait,time:calm?1:time*(.35+.65*Math.abs(to-s.a)/Math.PI)};}
+ function go(n){
+  n=Math.max(0,Math.min(last,n));if(n===turned&&!sheets.some(s=>s.held))return;
+  dropBags();const from=turned;turned=n;let i=0;
+  const order=n>from?sheets.slice(from,n):sheets.slice(n,from).reverse();order.forEach(s=>turn(s,n>from?Math.PI:0,i++*90,order.length>2?620:900));
+  stock();label();dirty=true;
+ }
+ function label(){
+  const r=turned===0?-1:wide&&turned>0?Math.min(PAGES.length-1,(turned-1)*2):turned-1,p=PAGES[r],two=wide&&turned>1?PAGES[(turned-1)*2-1]:null,name=two&&(!p||two.shape&&!p.shape)?two:p||two;
+  const first=!p&&!two;$("book-title").textContent=first?"Bag catalogue":name.title;$("book-count").textContent=first?"":(two&&p&&r!==PAGES.indexOf(two)?PAGES.indexOf(two)+1+"–":"")+((p?r:PAGES.indexOf(two))+1)+" / "+PAGES.length;
+  const a=$("book-link");a.textContent=first?"Open the book":name.button;a.href=first?"#book":name.link;if(name?.whatsapp){a.target="_blank";a.rel="noopener";}else a.removeAttribute("target");
+  $("book-prev").disabled=turned===0;$("book-next").disabled=turned===last;$("book-jump").value=String(first?-1:PAGES.indexOf(name));
+  el.setAttribute("aria-label",first?t("Bag catalogue"):[two,p].filter(Boolean).map(q=>t(q.title)).join(", "));
+ }
+ function jumps(){$("book-jump").replaceChildren(...[["-1","Cover"],...PAGES.map((p,i)=>[String(i),p.title])].map(([value,text])=>Object.assign(document.createElement("option"),{value,textContent:text})));}
+
+ // ---- camera: the open page (phone) or the open book (wide) fills the picture
+ function frame(){
+  const closed=turned===0,half=wide?(closed?2.3:3.42):1.72,tall=wide?2.3:2.24,tan=Math.tan(camera.fov*Math.PI/360);
+  return {x:wide?(closed?GAP+PW/2:0):GAP+PW/2-.08,d:Math.max(tall/tan,half/(tan*camera.aspect))+.35};
+ }
+ function tick(now){
+  requestAnimationFrame(tick);if(!seen||document.hidden||now-before<14)return;const gap=now-before,dt=Math.min(60,gap);before=now;
+  // a slow phone gets a lighter picture, so that the pages keep turning smoothly
+  if(now>5000&&gap<900)heavy=gap>48?heavy+1:Math.max(0,heavy-1);if(heavy>8&&sharp>1.5){heavy=0;sharp=Math.max(1.5,sharp-.5);renderer.setPixelRatio(sharp);dirty=true;}
+  
+  let moving=false,ended=false;
+  for(const s of sheets){const w=s.tween;if(!w)continue;if(now<w.start){moving=true;continue;}const k=Math.min(1,(now-w.start)/w.time),e=k<.5?2*k*k:1-(-2*k+2)**2/2;s.a=w.from+(w.to-w.from)*e;if(k===1){s.a=w.to;s.tween=null;ended=true;}else moving=true;pose(s);dirty=true;}
+  if(ended){stock();if(!moving&&!sheets.some(s=>s.held))settle();}
+  const f=frame();if(!centre)centre=f;if(Math.abs(f.x-centre.x)+Math.abs(f.d-centre.d)>.002){const k=calm?1:Math.min(1,dt*.006);centre={x:centre.x+(f.x-centre.x)*k,d:centre.d+(f.d-centre.d)*k};dirty=true;}
+  // the bag rises from the paper, then sways for a while and rests to save the battery
+  for(const b of bags){const age=now-b.born;if(age<900||now-awake<14000&&!calm||!b.done){const k=calm?1:Math.min(1,Math.max(0,age/800)),pop=1+2.2*(k-1)**3+1.2*(k-1)**2;b.group.scale.setScalar(Math.max(.001,b.k*pop));b.group.rotation.set(.1,-.38+Math.sin(Math.max(0,age-800)*.0011)*.42,0);b.done=k===1;if(age<900||now-slow>30)dirty=true;}}
+  if(!dirty)return;dirty=false;slow=now;
+  camera.position.set(centre.x,0,centre.d);camera.lookAt(centre.x,-.04,0);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
+ }
+ let before=0,slow=0,seen=true,heavy=0,sharp=Math.min(devicePixelRatio||1,2);
+ new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;dirty=true;}).observe(stage);
+ function resize(){
+  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  const now=w/h>1.15;if(now!==wide||!sheets.length){const at=sheets.length?reading():-1;wide=now;build(at);centre=null;}dirty=true;
+ }
+
+ // ---- fingers, mouse and keys
+ let grip=null,mine=false;const ray=new THREE.Raycaster();
+ el.addEventListener("pointerdown",e=>{mine=true;awake=performance.now();grip={x:e.clientX,y:e.clientY,at:e.timeStamp,s:null};});
+ el.addEventListener("pointermove",e=>{
+  if(!grip)return;const dx=(e.clientX-grip.x)/(window.phoneFit||1);
+  if(!grip.s){
+   if(Math.abs(dx)<9||sheets.some(s=>s.tween))return;const s=dx<0?sheets[turned]:sheets[turned-1];if(!s||(dx<0&&turned>=last)){return;}
+   grip.s=s;grip.from=s.a;s.held=true;el.setPointerCapture(e.pointerId);dropBags();
+   if(dx<0)stockAround(turned+1);else stockAround(turned-1);
+  }
+  const s=grip.s,room=stage.clientWidth*(wide?.8:.95);s.a=Math.max(.02,Math.min(Math.PI-.02,grip.from-dx/room*Math.PI));pose(s);dirty=true;
+ });
+ function stockAround(n){const keep=turned;turned=n;stock();turned=keep;sheets.forEach(s=>{if(s.i===keep||s.i===keep-1)s.parts.forEach(o=>{o.visible=true;});});}
+ const release=e=>{
+  if(!grip)return;const g=grip;grip=null;
+  if(g.s){const s=g.s,dx=(e.clientX-g.x)/(window.phoneFit||1),quick=e.timeStamp-g.at<350&&Math.abs(dx)>30,forward=g.from===0,done=quick||(forward?s.a>Math.PI*.3:s.a<Math.PI*.7);
+   s.held=false;if(done)turned+=forward?1:-1;turn(s,(forward===done)?Math.PI:0,0,700);stock();label();dirty=true;return;}
+  if(e.type!=="pointerup"||Math.abs(e.clientX-g.x)>9||Math.abs(e.clientY-g.y)>9)return;
+  // a tap: a line of the contents page opens that page, otherwise right goes on and left goes back
+  const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;ray.setFromCamera(new THREE.Vector2(px*2-1,1-py*2),camera);
+  const s=sheets[turned],hit=s?.g&&ray.intersectObject(s.parts[0])[0],row=hit&&PAGES[s.front]?.rows?.find(([a,b])=>(1-hit.uv.y)*H>=a&&(1-hit.uv.y)*H<=b);
+  if(row)go(where(row[2]));else go(turned+(px>(wide?.5:.3)?1:-1));
+ };
+ el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);
+ el.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();mine=true;go(turned+d);}});
+ $("book-prev").addEventListener("click",()=>{mine=true;go(turned-1);});$("book-next").addEventListener("click",()=>{mine=true;go(turned+1);});
+ $("book-jump").addEventListener("change",e=>{mine=true;go(where(Number(e.target.value)));});
+ $("book-link").addEventListener("click",e=>{if(turned===0){e.preventDefault();mine=true;go(1);}});
+
+ stage.replaceChildren(el);stage.classList.add("ready");jumps();resize();new ResizeObserver(resize).observe(stage);
+ const redraw=()=>{PAGES=pages();for(const k in blank){blank[k].dispose();delete blank[k];}build();jumps();label();};
+ let first=true;SITE.onChange(()=>{if(first){first=false;return;}redraw();});
+ document.querySelector("select.lang")?.addEventListener("change",()=>setTimeout(redraw,50));
+ requestAnimationFrame(tick);
+ window.notebook={go,get state(){return {turned,last,wide,pages:PAGES.length,moving:sheets.some(s=>s.tween),bags:bags.length};},where};
+ // the cover opens once by itself to show that the pages can be turned
+ if(!calm)setTimeout(()=>{if(!mine&&turned===0)go(1);},1800);
+}
+// without 3D the same pages are shown as pictures, one beside the other
+function flat(){stage.classList.add("flat");stage.replaceChildren(...["cover",...PAGES.keys()].map(at=>{const c=face(at,false,()=>paint(c,at,false));c.setAttribute("role","img");c.setAttribute("aria-label",at==="cover"?t("Bag catalogue"):t(PAGES[at].title));return c;}));document.querySelector(".book-bar").hidden=true;}
+start().catch(err=>{console.warn("3D book unavailable",err);try{PAGES=pages();flat();}catch(e){console.warn(e);}});
+
+// ---- the whole book on paper or as a PDF
+$("printCatalogue").addEventListener("click",async e=>{
+ const button=e.currentTarget;button.disabled=true;const box=$("book-print");
+ try{
+  const list=["cover",...PAGES.keys()],canvases=list.map(at=>face(at,false));await allLoaded();canvases.forEach((c,i)=>paint(c,list[i],false));
+  box.replaceChildren(...canvases.map(c=>Object.assign(new Image(),{src:c.toDataURL("image/jpeg",.88),alt:""})));
+  await Promise.all([...box.children].map(i=>i.decode().catch(()=>{})));
+ }finally{button.disabled=false;}
+ window.print();
+});
