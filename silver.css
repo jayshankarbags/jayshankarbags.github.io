@@ -91,15 +91,74 @@ body .shop-colours button[aria-pressed="true"]::before{transform:scale(1.18)!imp
 body .shop-colours button:focus-visible{outline:3px solid var(--on,#0d5c3a)!important;outline-offset:-1px!important}
 :root body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 52%,#fff))!important;transition:background-color .3s!important}
 :root[data-theme="dark"] body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 42%,#77828b),color-mix(in srgb,var(--c) 52%,#1b2227))!important}
-/* our sign: a bag in saffron, white and green (logo.svg) */
+/* why choose us: black and gold, like our logo */
+body main>section.why{padding:72px 0!important;overflow:hidden!important;background:#0b0b0c!important;color:#fff!important}
+body .why .wrap{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-rows:auto 1fr!important;column-gap:64px!important;align-items:start!important}
+body .why h2{margin:0 0 20px!important;color:#fff!important;font-size:clamp(40px,5.4vw,72px)!important;line-height:1.08!important}
+body main .why .why-say .btn{min-height:52px!important;border-color:#dcb266!important;background:#dcb266!important;color:#17120a!important;font-size:17px!important}
+body main .why .why-say .btn:hover{border-color:#edc983!important;background:#edc983!important;color:#17120a!important}
+body .why :focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+body .why-facts{display:flex!important;gap:32px!important;margin:0 0 22px!important}
+body .why-facts[hidden]{display:none!important}
+body .why-facts div{display:flex!important;flex-direction:column-reverse!important}
+body .why-facts dd{margin:0!important;color:#e8c27a!important;font-size:44px!important;font-weight:700!important;line-height:1.1!important}
+body .why-facts dt{margin:0!important;color:#cfcac0!important;font-size:16px!important;font-weight:400!important}
+@keyframes logo-sway{from{transform:rotateY(-34deg) rotateX(4deg)}to{transform:rotateY(34deg) rotateX(-2deg)}}
+@keyframes logo-shine{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
+body .logo3d{grid-column:1!important;width:min(100%,430px)!important;aspect-ratio:900/765!important;margin:34px 0 0!important;perspective:1000px!important;touch-action:pan-y!important;cursor:grab!important}
+body .logo3d>div{position:relative!important;width:100%!important;height:100%!important;transform-style:preserve-3d!important;transform:rotateY(-20deg);animation:logo-sway 5s ease-in-out infinite alternate paused}
+body .logo3d.play>div{animation-play-state:running}
+body .logo3d.held>div{animation:none}
+body .logo3d :is(i,b){position:absolute!important;inset:0!important;background:url(logo-gold-edge.webp) center/100% 100% no-repeat!important}
+body .logo3d i:nth-child(1){transform:translateZ(-12.8px)!important}
+body .logo3d i:nth-child(2){transform:translateZ(-11.2px)!important}
+body .logo3d i:nth-child(3){transform:translateZ(-9.6px)!important}
+body .logo3d i:nth-child(4){transform:translateZ(-8.0px)!important}
+body .logo3d i:nth-child(5){transform:translateZ(-6.4px)!important}
+body .logo3d i:nth-child(6){transform:translateZ(-4.8px)!important}
+body .logo3d i:nth-child(7){transform:translateZ(-3.2px)!important}
+body .logo3d i:nth-child(8){transform:translateZ(-1.6px)!important}
+body .logo3d i:nth-child(9){transform:translateZ(0.0px)!important}
+body .logo3d b{transform:translateZ(1.6px)!important;background-image:url(logo-gold.webp)!important}
+body .logo3d b::after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(105deg,transparent 42%,#fff6dccc 50%,transparent 58%) 130% 0/220% 100% no-repeat;-webkit-mask:url(logo-gold-edge.webp) center/100% 100% no-repeat!important;mask:url(logo-gold-edge.webp) center/100% 100% no-repeat!important}
+body .logo3d.play b::after{animation:logo-shine 5s ease-in-out infinite}
+body .why-list{grid-column:2!important;grid-row:1/3!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 40px!important;margin:0!important;padding:0!important;list-style:none!important}
+body .why-list li{position:relative!important;margin:0!important;padding:26px 0 26px 60px!important;border:0!important;border-top:1px solid #ffffff33!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+body .why-list svg{position:absolute!important;left:0!important;top:26px!important;width:38px!important;height:38px!important;fill:none!important;stroke:#dcb266!important;stroke-width:1.6!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body .why-list h3{margin:0 0 6px!important;color:#fff!important;font-size:22px!important;font-weight:700!important;line-height:1.25!important}
+body .why-list p{margin:0!important;color:#cfcac0!important;font-size:17px!important;line-height:1.5!important}
+/* greeting on the national days */
+body main>section.flag-day{position:relative!important;padding:0!important;overflow:hidden!important;background:#1d4f8c!important}
+body .flag-day img{display:block!important;width:100%!important;height:min(47.5vw,720px)!important;margin:0!important;border:0!important;border-radius:0!important;object-fit:cover!important}
+body .flag-day::after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(90deg,#0a2246e0,#0a224600 48%)!important}
+body .flag-day .wrap{position:absolute!important;z-index:1!important;inset:0!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important}
+body .flag-day h2{max-width:7em!important;margin:0 0 12px!important;color:#fff!important;font-size:clamp(40px,5vw,72px)!important;line-height:1.12!important}
+body main .flag-day .wrap p{margin:0!important;color:#fff!important;font-size:20px!important}
+/* our sign: the gold JS logo */
 body header .bar .brand{position:relative!important;padding-left:50px!important}
-body header .bar .brand::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:42px!important;height:48px!important;transform:translateY(-50%)!important;background:url(logo.svg?v=1) center/contain no-repeat!important}
+body header .bar .brand::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:42px!important;height:42px!important;border-radius:9px!important;transform:translateY(-50%)!important;background:url(logo-mark.webp) center/cover no-repeat!important}
 body #account .acc-head{border-radius:14px!important;padding:18px!important;background:linear-gradient(100deg,#ff9a3d,#fff 42% 60%,#4fb876)!important;box-shadow:var(--edge)!important}
 body #account .acc-head :is(h1,h1 span){color:#161d23!important}
 @media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
+ body .flag-day img{height:auto!important;aspect-ratio:800/1120!important}
+ body .flag-day::after{background:linear-gradient(#0a2246d9,#0a224600 36%)!important}
+ body .flag-day .wrap{justify-content:flex-start!important;padding-top:26px!important}
+ body .flag-day h2{max-width:none!important;font-size:34px!important;margin-bottom:4px!important}
+ body main .flag-day .wrap p{display:none!important}
+ body main>section.why{padding:40px 0 16px!important}
+ body .why .wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ body .why .logo3d{order:-1!important}
+ body .why h2{font-size:42px!important;margin-bottom:16px!important}
+ body .logo3d{width:min(100%,300px)!important;margin:6px auto 22px!important}
+ body .why-facts{gap:20px!important}
+ body .why-facts dd{font-size:32px!important}
+ body .why-list{grid-template-columns:1fr!important;margin-top:20px!important}
+ body .why-list li{padding:18px 0 18px 52px!important}
+ body .why-list svg{top:18px!important;width:34px!important;height:34px!important}
+ body .why-list h3{font-size:20px!important}
  body header .bar .brand{padding-left:40px!important}
- body header .bar .brand::before{width:34px!important;height:40px!important}
+ body header .bar .brand::before{width:34px!important;height:34px!important;border-radius:8px!important}
  body .shop-show .wrap{min-height:124px!important;gap:8px!important}
  body .shop-show .listing-heading{flex:1!important;min-width:0!important;padding:12px 0!important}
  body .shop-show #shop-title{font-size:31px!important}

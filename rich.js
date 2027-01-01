@@ -36,6 +36,33 @@
     if (from?.isConnected && from.width) fly(target); else bump(target);
   }).observe(counts[0], { childList: true, characterData: true, subtree: true });
 
+  // ---- greeting with the flag: only in January and in August, for the two national days
+  const day = document.getElementById("flag-day"), month = new Date().getMonth();
+  if (day && (month === 0 || month === 7)) {
+    document.getElementById("flag-day-text").textContent = month ? "Happy Independence Day" : "Happy Republic Day";
+    day.hidden = false;
+  }
+
+  // ---- our gold logo in 3D: it sways by itself and follows a finger
+  const logo = document.getElementById("logo3d");
+  if (logo) {
+    const body = logo.firstElementChild; let start = null;
+    new IntersectionObserver(l => logo.classList.toggle("play", l.at(-1).isIntersecting && !calm)).observe(logo);
+    logo.addEventListener("pointerdown", e => { start = e.clientX; logo.setPointerCapture(e.pointerId); logo.classList.add("held"); body.style.transform = "rotateY(0deg)"; });
+    logo.addEventListener("pointermove", e => { if (start !== null) body.style.transform = "rotateY(" + Math.max(-65, Math.min(65, (e.clientX - start) * .5)) + "deg)"; });
+    for (const t of ["pointerup", "pointercancel"]) logo.addEventListener(t, () => { start = null; logo.classList.remove("held"); body.style.transform = ""; });
+  }
+
+  // ---- why choose us: the shop's own numbers, only when the owner has filled them in (Admin, Shop details)
+  const facts = document.getElementById("why-facts");
+  if (facts) SITE.onChange(() => {
+    const since = String(SITE.shop.since || "").trim(), served = String(SITE.shop.served || "").trim(), list = [];
+    if (/^(19|20)\d\d$/.test(since)) list.push([since, "Working since"]);
+    if (/^\d[\d,]*\+?$/.test(served)) list.push([served, "Shops served"]);
+    facts.hidden = !list.length;
+    facts.replaceChildren(...list.map(([n, t]) => make("div", {}, make("dt", { textContent: t }), make("dd", { textContent: n }))));
+  });
+
   // ---- a wall with every bag colour; a tap opens the design page in that colour
   const wall = document.getElementById("colour-wall");
   const PICTURES = ["Milky White", "White", "Brown", "Red", "Maroon", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Black"];

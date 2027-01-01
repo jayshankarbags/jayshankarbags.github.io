@@ -29,6 +29,7 @@ const SITE_DEFAULTS = {
     address: "Near Sun Pharma School, Bolhegaon, Nagapur, Ahilyanagar, Maharashtra 414111",
     short: "Bolhegaon, Nagapur", // printed on the sample bags
     hours: "Open all 7 days, 9 am to 9 pm", gst: "",
+    since: "", served: "", // year the shop started and number of shops served; shown on the home page only when filled in
     upi: "", advance: 50, // where customers pay the advance, and how many percent of the order
     // full page links; empty ones are not shown
     instagram: "", facebook: "", google: "", indiamart: "", flipkart: "", amazon: ""
