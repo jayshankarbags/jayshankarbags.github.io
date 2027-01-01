@@ -1,25 +1,20 @@
 // Auto design: turns a shop name and/or logo into ready bag designs. Everything runs on the visitor's own device.
 import {faceCanvas,contrast,fontsReady} from "./bag-models.js?v=16";
+import {CLOTH,FONTS,PALETTES,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=1";
 await fontsReady;
 
 const $=id=>document.getElementById(id);
-const CLOTH={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff","Milky White":"#f4f0e5",Brown:"#8b5a2b"};
-const FONTS={Arial:'"Mukta","Noto Sans Devanagari",sans-serif',Georgia:'"Playfair Display","Tiro Devanagari Marathi",serif',Verdana:'"Outfit","Mukta",sans-serif',Impact:'"Anton","Yatra One",sans-serif',Sign:'"Yatra One","Tiro Devanagari Marathi",serif'};
 const LAYOUTS={classic:"Ribbon",border:"Frame",band:"Bottom band",badge:"Round badge",pattern:"Name pattern",flowers:"Flowers"};
-// bag colour, print colour, second colour
-const PALETTES=[["White","#8a1216","#d9620b"],["Maroon","#fff6e4","#f0c05a"],["Black","#e9e6df","#d9ad4f"],["Milky White","#14603a","#c2410c"],["Yellow","#1b1a1c","#a61b1b"],["Blue","#ffffff","#ffd257"],["Green","#fffaf0","#ffd257"],["White","#1c3f94","#c2410c"],["Purple","#ffffff","#f7b9d4"],["Milky White","#6d1a24","#b98d3f"],["Orange","#ffffff","#ffe08a"],["White","#1b1d22","#b98d3f"]];
-const ORDER=["classic","band","border","badge","pattern","flowers"],TYPE=["Georgia","Impact","Arial","Verdana"],MARATHI=["Sign","Impact","Arial","Sign"];
 const id=new URLSearchParams(location.search).get("id")||"d-cut",shape=window.bagShape||"d-cut",style=shape==="loop-handle"?"loop":shape;
 const state={layout:"classic",ink:"#8a1216",accent:"#d9620b",logo:null,main:null,seed:0};
 const value=i=>$(i).value.trim();
 const shade=n=>SITE.hex(n)||CLOTH[n]||"#ffffff",offered=n=>SITE.colours.some(c=>c.name===n);
 const cloth=()=>shade($("colour-name").dataset.colour);
 
-const pick=(cloth,...inks)=>inks.find(c=>c&&contrast(c,cloth)>=4)||(contrast("#1b1a1c",cloth)>=contrast("#fffaf0",cloth)?"#1b1a1c":"#fffaf0");
 function design(v){
  const chosen=$("print-ink").value,c=v.cloth,ink=pick(c,chosen==="auto"||v.auto?null:chosen,v.ink);
  return {layout:v.layout,name:value("brand-text"),line:value("brand-line"),phone:value("brand-phone"),address:value("brand-address"),logo:state.logo,
-  ink,accent:v.accent&&contrast(v.accent,c)>=1.8?v.accent:ink,font:FONTS[v.font]||FONTS.Sign,scale:(Number($("logo-size").value)||100)/100};
+  ink,accent:second(c,v.accent,ink),font:FONTS[v.font]||FONTS.Sign,scale:(Number($("logo-size").value)||100)/100};
 }
 const current=()=>({layout:state.layout,cloth:cloth(),ink:state.ink,accent:state.accent,font:$("print-font").value});
 const filled=()=>!!(value("brand-text")||value("brand-line")||value("brand-phone")||value("brand-address")||state.logo);
@@ -45,8 +40,8 @@ function variants(){
  if(!palettes.length)palettes=[[own,"#fffaf0","#ffd257"]];
  for(let i=0;i<6;i++){
   let p=palettes[(i+shift*5)%palettes.length];
-  if(i===0){const same=palettes.filter(q=>q[0]===own);p=same.length?same[shift%same.length]:[own,"#fffaf0","#ffd257"];}
-  out.push({name:p[0],cloth:shade(p[0]),ink:p[1],accent:p[2],layout:ORDER[(i+shift)%6],font:(/[\u0900-\u097F]/.test(value("brand-text"))?MARATHI:TYPE)[(i+shift)%4],auto:true});
+  if(i===0)p=ownPalette(own,shift,palettes);
+  out.push({name:p[0],cloth:shade(p[0]),ink:p[1],accent:p[2],layout:ORDER[(i+shift)%6],font:letters(value("brand-text"),i+shift),auto:true});
  }
  return out;
 }
@@ -156,4 +151,7 @@ async function reopen(key){
  if(d.logo){const img=new Image();img.src=d.logo.src;await img.decode();const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);c.back=d.logo.back;c.main=d.logo.main;state.logo=c;state.main=c.main;$("remove-logo").disabled=false;}
  return true;
 }
-reopen(new URLSearchParams(location.search).get("design")).catch(()=>false).then(()=>{if(filled())later();});
+const asked=new URLSearchParams(location.search);
+// a name typed on the home page continues here, in the same design
+if(asked.get("name")&&!asked.get("design")){$("brand-text").value=asked.get("name").slice(0,$("brand-text").maxLength>0?$("brand-text").maxLength:40);state.seed=Math.abs(parseInt(asked.get("style"),10)||0)%24;}
+reopen(asked.get("design")).catch(()=>false).then(()=>{if(filled())later();});

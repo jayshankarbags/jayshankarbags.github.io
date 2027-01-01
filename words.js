@@ -1,5 +1,9 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"Type your name and see it on the bag.": ["नाव लिहा आणि ते बॅगवर छापलेलं पाहा.", "नाम लिखें और उसे बैग पर छपा हुआ देखें।"],
+"Another design": ["दुसरे डिझाइन", "दूसरा डिज़ाइन"],
+"Use this design": ["हे डिझाइन वापरा", "यह डिज़ाइन चुनें"],
+"I want a bag like this": ["मला अशीच बॅग हवी", "मुझे ऐसा ही बैग चाहिए"],
 "Your shop name, address and number": ["तुमच्या दुकानाचे नाव, पत्ता आणि नंबर", "आपकी दुकान का नाम, पता और नंबर"],
 "This page is not here.": ["हे पान सापडले नाही.", "यह पेज नहीं मिला।"],
 "The link may be old or typed wrongly.": ["लिंक जुनी किंवा चुकीची असू शकते.", "लिंक पुरानी या गलत हो सकती है।"],

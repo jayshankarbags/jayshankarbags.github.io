@@ -1,0 +1,70 @@
+"use strict";
+// Small movements that answer a tap: the bag flies into the cart, and photos of real work open large.
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+
+  // ---- the bag flies into the cart
+  let from = null, at = 0;
+  const remember = e => {
+    const card = e.target.closest?.(".bag-item-card,.pd");
+    from = card && card.querySelector(".spin-canvas,#stage canvas"); at = Date.now();
+  };
+  document.addEventListener("click", remember, true); document.addEventListener("submit", remember, true);
+  const shown = n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+  function fly(target) {
+    const a = from.getBoundingClientRect(), b = target.getBoundingClientRect(), side = Math.min(a.width, 150);
+    const copy = make("canvas", { width: 240, height: 264, className: "fly-bag" });
+    try { const k = Math.min(240 / from.width, 264 / from.height), w = from.width * k, h = from.height * k; copy.getContext("2d").drawImage(from, (240 - w) / 2, (264 - h) / 2, w, h); } catch (e) { return; }
+    const x = a.left + (a.width - side) / 2, y = Math.max(70, Math.min(innerHeight - 260, a.top + 10));
+    Object.assign(copy.style, { width: side + "px", left: x + "px", top: y + "px" });
+    document.body.append(copy);
+    const dx = b.left + b.width / 2 - x - side / 2, dy = b.top + b.height / 2 - y - side * .55;
+    copy.animate([
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${dx * .35}px,${Math.min(dy * .2, 0) - 46}px) scale(.86) rotate(-5deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${dx}px,${dy}px) scale(.12) rotate(10deg)`, opacity: .5 }
+    ], { duration: 760, easing: "cubic-bezier(.45,.05,.35,1)" }).finished.then(() => { copy.remove(); bump(target); }, () => copy.remove());
+  }
+  const bump = n => n.animate([{ transform: "scale(1)" }, { transform: "scale(1.45)" }, { transform: "scale(1)" }], { duration: 320, easing: "ease-out" });
+  const counts = [...document.querySelectorAll(".count")];
+  let before = Number(counts[0]?.textContent) || 0;
+  if (counts.length && !calm) new MutationObserver(() => {
+    const now = Number(counts[0].textContent) || 0, more = now > before; before = now;
+    const target = counts.find(shown);
+    if (!more || !target || Date.now() - at > 3000) return;
+    if (from?.isConnected && from.width) fly(target); else bump(target);
+  }).observe(counts[0], { childList: true, characterData: true, subtree: true });
+
+  // ---- photos of real work, one by one on the whole screen
+  const gallery = document.querySelector(".designs.work");
+  if (!gallery || !window.HTMLDialogElement) return;
+  const picture = make("img", { alt: "" }), words = make("p"), close = make("button", { type: "button", className: "look-close", textContent: "×" });
+  const step = (sign, label, d) => { const b = make("button", { type: "button", className: "look-step", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>' }); b.setAttribute("aria-label", label); b.addEventListener("click", () => show(now + sign)); return b; };
+  close.setAttribute("aria-label", "Close");
+  const ask = make("a", { className: "btn", target: "_blank", rel: "noopener", textContent: "I want a bag like this" });
+  const box = make("dialog", { className: "look" }, close, make("div", { className: "look-photo" }, step(-1, "Previous photo", "M15 5l-7 7 7 7"), picture, step(1, "Next photo", "M9 5l7 7-7 7")), words, ask);
+  box.setAttribute("aria-label", "Our real work"); document.body.append(box);
+  let now = 0;
+  const all = () => [...gallery.querySelectorAll("figure")];
+  function show(n) {
+    const list = all(); now = (n + list.length) % list.length;
+    const img = list[now].querySelector("img"), caption = list[now].querySelector("figcaption");
+    picture.src = img.currentSrc || img.src; picture.alt = img.alt; words.textContent = caption.textContent;
+    ask.href = "https://wa.me/" + SITE.shop.whatsapp + "?text=" + encodeURIComponent("Hello Jay Shankar Bag Printing, I want a bag like this one: " + img.alt + ". Please share the rate.");
+    if (!calm) picture.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+  }
+  const ready = () => all().forEach(f => {
+    const img = f.querySelector("img"); if (img.closest("button")) return;
+    const b = make("button", { type: "button", className: "look-open" }); img.before(b); b.append(img);
+  });
+  ready(); new MutationObserver(ready).observe(gallery, { childList: true });
+  gallery.addEventListener("click", e => { const b = e.target.closest(".look-open"); if (b) { show(all().indexOf(b.closest("figure"))); box.showModal(); } });
+  close.addEventListener("click", () => box.close());
+  box.addEventListener("click", e => { if (e.target === box) box.close(); });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(now - 1); if (e.key === "ArrowRight") show(now + 1); });
+  let x = null;
+  picture.addEventListener("pointerdown", e => { x = e.clientX; });
+  picture.addEventListener("pointerup", e => { if (x !== null && Math.abs(e.clientX - x) > 40) show(now + (e.clientX < x ? 1 : -1)); x = null; });
+  picture.draggable = false;
+})();
