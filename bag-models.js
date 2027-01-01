@@ -11,6 +11,11 @@ export const BAG_TYPES=[
 const SHAPES={"d-cut-w":{w:2.3,h:2.9,b:.8,t:.1},"d-cut":{w:2.3,h:2.9,b:.12,t:.05},"u-cut":{w:2.3,h:2.9,b:.45,t:.06},"loop":{w:2.4,h:2.5,b:.5,t:.3},
  "box":{w:2.2,h:2.4,b:.95,t:.95},"side-gusset":{w:2,h:2.9,b:.8,t:.45},"drawstring":{w:2.2,h:2.7,b:.3,t:.12}};
 
+// how far the filled bag swells out, how much its sides are drawn in, and how far the soft top corners hang down
+const SOFT={"d-cut-w":[.15,.03,.05],"d-cut":[.27,.045,.07],"u-cut":[.2,.035,.05],"loop":[.15,.02,.03],"box":[.07,.008,.015],"side-gusset":[.14,.025,.03],"drawstring":[.34,.06,.02]};
+// pressed folds in the cloth: from u,v to u,v, height, width
+const FOLDS=[[.03,.03,.36,.27,.036,.03],[.97,.04,.66,.3,.034,.032],[.34,.88,.1,.5,.026,.034],[.66,.88,.92,.52,-.024,.03],[.12,.3,.5,.4,-.018,.028],[.52,.17,.93,.27,.02,.026],[.3,.05,.46,.3,.022,.03],[.72,.03,.6,.24,-.02,.028],[.06,.68,.3,.62,.016,.024],[.95,.72,.68,.66,.018,.026]];
+
 // OUR SAMPLE PRINT. Change the shop details printed on every example bag here.
 const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  U-CUT  •  LOOP  •  BOX",address:globalThis.SITE?.shop.short||"Bolhegaon, Nagapur",phone:globalThis.SITE?.phone()||"80100 96795"};
 // Sample names only. A customer's own names are printed on the real order.
@@ -270,7 +275,11 @@ export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,desi
  else if(shop)drawShop(x,H,style,colour,bright);
  else if(design)drawDesign(x,H,style,colour,design);
  else lines.forEach((text,i)=>{x.fillStyle=i===0&&ink&&!(light&&/^#f{3}(f{3})?$/i.test(ink))?ink:(light?"#22251f":"#fff");const px=i?34:96;x.font=(i?"700 ":"")+px+"px "+(i?BODY:SIGN);x.fillText(text,256,H*.54+i*84,430);});
- x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);if(!plain)x.strokeRect(14,14,484,H-28);
+ x.strokeStyle="rgba(128,128,128,.55)";x.lineWidth=3;x.setLineDash([8,6]);
+ if(!plain){
+  x.strokeRect(14,14,484,H-28);
+  if(style.startsWith("d-cut")){x.save();x.setLineDash([]);x.lineWidth=5;x.strokeStyle="rgba(0,0,0,.16)";x.beginPath();x.roundRect(160,38,192,80,40);x.stroke();x.lineWidth=2;x.strokeStyle="rgba(255,255,255,.3)";x.beginPath();x.roundRect(156,34,200,88,44);x.stroke();x.restore();}
+ }
  x.globalCompositeOperation="destination-out";x.fillStyle="#000";x.beginPath();
  if(style.startsWith("d-cut")){x.roundRect(171,48,170,58,29);x.fill();}
  if(style==="u-cut"){x.moveTo(120,0);x.lineTo(120,100);x.bezierCurveTo(120,260,392,260,392,100);x.lineTo(392,0);x.fill();}
@@ -297,44 +306,49 @@ export function makeBag(THREE,style,colour,print={}){
  const mat=o=>new THREE.MeshStandardMaterial({roughness:.58,envMapIntensity:.34,side:THREE.DoubleSide,bumpMap:weaveMap(THREE),bumpScale:1.3,...o});
  const shade=k=>new THREE.Color(colour).multiplyScalar(k);
  const depth=v=>b+(t-b)*v; // v: 0 bottom, 1 top
- const surface=(fn,material,nu=1,nv=12)=>{
-  const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position;
-  for(let i=0;i<p.count;i++)p.setXYZ(i,...fn(p.getX(i)+.5,p.getY(i)+.5));
+ const [swell,pull,hang]=SOFT[style],full=v=>Math.sin(Math.PI*Math.max(0,v)**.62),side=v=>w/2*(1-pull*full(v)),drop=(u,v)=>hang*(u*2-1)**4*v**4;
+ const surface=(fn,material,nu=1,nv=12,tone)=>{
+  const g=new THREE.PlaneGeometry(1,1,nu,nv),p=g.attributes.position,c=tone&&new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){const u=p.getX(i)+.5,v=p.getY(i)+.5;p.setXYZ(i,...fn(u,v));if(c)c.fill(tone(u,v),i*3,i*3+3);}
+  if(c){g.setAttribute("color",new THREE.BufferAttribute(c,3));material.vertexColors=true;}
   g.computeVertexNormals();group.add(new THREE.Mesh(g,material));
  };
  // front and back panels (cut-outs are transparent in the texture)
  const trim=print.look?LOOKS[print.look].trim:print.trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
  for(const s of [1,-1]){
   const map=s>0||same?front:faceTexture(THREE,style,colour,{lines:print.back||["THANK YOU"],ink:print.ink,res:print.res});
-  const crease=(u,v)=>(Math.sin(u*9+v*5+s)*Math.sin(v*6+u*2)*.05+Math.sin(u*15-v*8)*Math.sin(v*10+1)*.016+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
-  surface((u,v)=>[(u-.5)*w*s,(v-.5)*h,s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),36,44);
+  const folds=(u,v)=>{let z=0;for(const [a,b,c,d,high,wide] of FOLDS){const x=s>0?u:1-u,dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(v-b)*dy)/(dx*dx+dy*dy))),far=Math.hypot(x-a-t*dx,v-b-t*dy);z+=high*1.35*Math.exp(-((far/wide)**2))*Math.sin(Math.PI*(.15+t*.7));}return z*(style==="box"?.6:1);};
+  const wave=(u,v)=>Math.sin(u*9+v*5+s)*Math.sin(v*6+u*2)*.03+(style==="drawstring"?Math.sin(u*58)*.05*Math.max(0,v*4-3)**2:0);
+  const crease=(u,v)=>{const m=Math.sin(u*Math.PI);return swell*full(v)*m**.75+(folds(u,v)+wave(u,v))*Math.min(1,m*2.2);};
+  surface((u,v)=>[(u*2-1)*side(v)*s,(v-.5)*h-drop(u,v),s*(depth(v)/2+crease(u,v))],mat({map,alphaTest:.5}),56,68,
+   (u,v)=>1+Math.max(-.2,Math.min(.06,folds(u,v)*5))-.2*(1-v)**7-.1*Math.abs(u*2-1)**12);
  }
  // side gussets with a centre fold
  const fold=style==="d-cut-w"?.18:style==="side-gusset"?.22:style==="box"?.04:.1;
- for(const s of [1,-1])surface((u,v)=>[s*(w/2-fold*(1-Math.abs(u*2-1))),(v-.5)*h,(u-.5)*depth(v)],mat({color:trim||shade(.8),flatShading:true}),2,64);
+ for(const s of [1,-1])surface((u,v)=>[s*(side(v)-fold*(1-Math.abs(u*2-1))),(v-.5)*h-hang*v**4,(u-.5)*depth(v)],mat({color:trim||shade(.8),flatShading:true}),2,64);
  surface((u,v)=>[(u-.5)*w,-h/2+(style==="d-cut-w"?.2*(1-Math.abs(v*2-1)):0),(v-.5)*b],mat({color:trim||shade(.7),flatShading:true}),1,2);
  const tube=(points,r,color)=>group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),48,r,10,false),mat({color})));
  const top=h/2;
  // a flat cloth strap, sewn on with a crossed square at both ends
- const strap=(side,z,color)=>{
+ const strap=(front,z,color)=>{
   const wide=.105,leg=.5,low=top-.34,bend=top+.34,line=new THREE.Shape();
   line.moveTo(-leg-wide,low);line.lineTo(-leg-wide,bend);line.absellipse(0,bend,leg+wide,.58,Math.PI,0,true);line.lineTo(leg+wide,low);line.lineTo(leg-wide,low);line.lineTo(leg-wide,bend);line.absellipse(0,bend,leg-wide,.38,0,Math.PI,false);line.lineTo(-leg+wide,low);line.closePath();
-  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(line,{depth:.03,bevelEnabled:false,curveSegments:28}),mat({color,bumpMap:null}));m.position.z=side>0?z+.05:z-.08;group.add(m);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(line,{depth:.03,bevelEnabled:false,curveSegments:28}),mat({color,bumpMap:null}));m.position.z=front>0?z+.05:z-.08;group.add(m);
   const a=.085,y=low+.04,p=[];
   for(const x of [-leg,leg]){const q=[[x-a,y],[x+a,y],[x+a,y+.2],[x-a,y+.2]];for(const [n,o] of [[0,1],[1,2],[2,3],[3,0],[0,2],[1,3]])p.push(...q[n],0,...q[o],0);}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
-  const c=new THREE.Color(color),thread=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c.r+c.g+c.b>1.5?c.multiplyScalar(.6):c.lerp(new THREE.Color("#ffffff"),.45)}));thread.position.z=side>0?z+.085:z-.085;group.add(thread);
+  const c=new THREE.Color(color),thread=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c.r+c.g+c.b>1.5?c.multiplyScalar(.6):c.lerp(new THREE.Color("#ffffff"),.45)}));thread.position.z=front>0?z+.085:z-.085;group.add(thread);
  };
  for(const s of [1,-1]){
   const z=s*(t/2+.01);
   if(trim){ // flat straps and stitched edge tape in the border colour
    strap(s,z,trim);
    const y=-h/2,e=s*(b/2+.01);
-   for(const side of [1,-1])tube([[side*w/2,y,e],[side*w/2,0,s*(depth(.5)/2+.01)],[side*w/2,top,z]],.04,trim);
+   for(const k of [1,-1])tube([0,.15,.3,.5,.75,1].map(v=>[k*side(v),(v-.5)*h-hang*v**4,s*(depth(v)/2+.01)]),.04,trim);
    tube([[-w/2,y,e],[0,y,e+s*.04],[w/2,y,e]],.04,trim);
   }else if(style==="loop"||style==="box")strap(s,z,shade(.86));
   if(style==="drawstring"){
-   tube([[-w/2-.12,top-.28,z],[0,top-.33,z],[w/2+.12,top-.28,z]],.035,0xf1ead8);
+   const out=s*(depth(.89)/2+swell*full(.89)+.06);tube([[-w/2-.1,top-.3,z],[-w*.3,top-.32,z+(out-z)*.8],[0,top-.33,out],[w*.3,top-.32,z+(out-z)*.8],[w/2+.1,top-.3,z]],.035,0xf1ead8);
    tube([[s*(w/2+.12),top-.28,z],[s*(w/2+.3),top-.8,z],[s*(w/2+.08),top-1.35,z]],.035,0xf1ead8);
   }
  }
@@ -383,8 +397,9 @@ function studioRoom(THREE,renderer){
 }
 // A photo studio: soft boxes that the glossy bag reflects, a main lamp with real shadows and a light from behind.
 export function addLights(THREE,scene,renderer){
- scene.add(new THREE.HemisphereLight(0xffffff,0xb4b0a8,1.05));
- const key=new THREE.DirectionalLight(0xfff8ee,2);key.position.set(-4.2,6,4.8);scene.add(key);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xa59e95,.9));
+ const key=new THREE.DirectionalLight(0xfff8ee,2.5);key.position.set(-5.4,5.6,4);scene.add(key);
+ const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(4.6,2,6);scene.add(fill); // keeps the true colour when the bag faces right
  const rim=new THREE.DirectionalLight(0xffffff,1.2);rim.position.set(4,2.5,-5);scene.add(rim);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.radius=4;
