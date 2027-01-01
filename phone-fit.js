@@ -1,12 +1,17 @@
-// Phones whose browser is set to "Desktop site" pretend to be about 980 pixels wide, so everything becomes tiny.
-// This gives them the normal phone page: the page is enlarged, and the width rules in the stylesheets are measured by the real screen.
+// Phones whose browser is set to "Desktop site" report a page about 980 pixels wide. They get the full computer page, drawn as on a 1280 pixel screen.
+// Who prefers the phone page can switch with the button app.js adds (kept in localStorage "jsbp-fit"): then the page is enlarged instead.
+// Either way the width rules in the stylesheets are measured by the new size.
 // It must be loaded in <head> after the stylesheets, before the page is drawn.
 (() => {
   const root = document.documentElement, nativeMatch = window.matchMedia.bind(window), saved = new Map();
   let factor = 1;
+  const DESK = 1280;
+  const phoneLook = () => { try { return localStorage.getItem("jsbp-fit") === "phone"; } catch (e) { return false; } };
   const wanted = () => {
     const real = screen.width, shown = window.innerWidth;
-    return navigator.maxTouchPoints > 0 && real >= 280 && real <= 600 && screen.height > real && shown >= real * 1.5 ? shown / real : 1;
+    const asked = navigator.maxTouchPoints > 0 && real >= 280 && real <= 600 && screen.height > real && shown >= real * 1.5;
+    window.phoneDesk = asked ? (phoneLook() ? "phone" : "desktop") : "";
+    return !asked ? 1 : phoneLook() ? shown / real : Math.min(1, shown / DESK);
   };
   const scaled = text => text.replace(/([\d.]+)px/g, (all, n) => +(n * factor).toFixed(2) + "px");
   const fitRules = rules => {
@@ -28,7 +33,7 @@
     if (Math.abs(next - factor) < .02) return;
     factor = window.phoneFit = next;
     root.style.zoom = next === 1 ? "" : next;
-    root.classList.toggle("phone-fit", next !== 1);
+    root.classList.toggle("phone-fit", next > 1);
     for (const sheet of document.styleSheets) { try { fitRules(sheet.cssRules); } catch (e) { /* a font sheet from another site */ } }
   };
   window.phoneFit = 1;

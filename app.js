@@ -8,8 +8,18 @@
 
   // phones, and phones that ask for the desktop site
   const small = matchMedia("(max-width:860px),(max-width:1100px) and (pointer:coarse)");
-  const setMode = () => root.classList.toggle("app", small.matches);
+  const setMode = () => root.classList.toggle("app", small.matches && window.phoneDesk !== "desktop");
   small.addEventListener("change", setMode); setMode();
+
+  // "Desktop site" is on in a phone browser: a button to change between the computer page and the phone page (see phone-fit.js)
+  const other = window.phoneDesk === "desktop" ? "phone" : "desktop";
+  const swap = () => {
+    if (!window.phoneDesk) return;
+    const b = make("button", { type: "button", className: "look-swap " + other, textContent: other === "phone" ? "Show mobile site" : "Show desktop site" });
+    b.onclick = () => { try { localStorage.setItem("jsbp-fit", other); } catch (e) { return; } scrollTo(0, 0); location.reload(); };
+    if (other === "phone") document.body.prepend(b); else (document.querySelector("footer") || document.body).append(b);
+  };
+  if (document.body) swap(); else document.addEventListener("DOMContentLoaded", swap);
 
   // The bars hide while typing. They come back a moment later, so they never land under a finger that is tapping a button.
   let back;

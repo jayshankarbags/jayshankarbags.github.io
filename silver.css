@@ -139,6 +139,9 @@ body header .bar .brand{position:relative!important;padding-left:50px!important}
 body header .bar .brand::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:42px!important;height:42px!important;border-radius:9px!important;transform:translateY(-50%)!important;background:url(logo-mark.webp) center/cover no-repeat!important}
 body #account .acc-head{border-radius:14px!important;padding:18px!important;background:linear-gradient(100deg,#ff9a3d,#fff 42% 60%,#4fb876)!important;box-shadow:var(--edge)!important}
 body #account .acc-head :is(h1,h1 span){color:#161d23!important}
+/* phone browser with "Desktop site" on: change between the two looks */
+body .look-swap{display:block!important;width:100%!important;min-height:120px!important;margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:#10295c!important;color:#fff!important;font:600 46px/1.2 Hind,sans-serif!important;text-decoration:underline!important;text-underline-offset:8px!important;cursor:pointer!important}
+body .look-swap.desktop{min-height:48px!important;font-size:16px!important;text-underline-offset:4px!important}
 @media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
  body .live .live-say{align-self:stretch!important}

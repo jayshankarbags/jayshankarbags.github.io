@@ -1,5 +1,7 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"Show mobile site": ["मोबाइल साइट दाखवा","मोबाइल साइट दिखाएँ"],
+"Show desktop site": ["डेस्कटॉप साइट दाखवा","डेस्कटॉप साइट दिखाएँ"],
 "Happy Republic Day": ["प्रजासत्ताक दिनाच्या हार्दिक शुभेच्छा", "गणतंत्र दिवस की हार्दिक शुभकामनाएँ"],
 "Happy Independence Day": ["स्वातंत्र्यदिनाच्या हार्दिक शुभेच्छा", "स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ"],
 "From Jay Shankar Bag Printing": ["जय शंकर बॅग प्रिंटिंग कडून", "जय शंकर बैग प्रिंटिंग की ओर से"],
