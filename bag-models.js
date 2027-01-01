@@ -340,8 +340,8 @@ export function makeStand(THREE,scene){
  g.addColorStop(0,"rgba(45,32,14,1)");g.addColorStop(.45,"rgba(45,32,14,.55)");g.addColorStop(1,"rgba(45,32,14,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
  const map=new THREE.CanvasTexture(c),stand=new THREE.Group();
  const shade=(opacity,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=y;stand.add(m);return m;};
- const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.22:.34,metalness:metal?.85:0,envMapIntensity:metal?1.2:.4}));m.position.y=y;m.castShadow=m.receiveShadow=true;stand.add(m);};
- disc(1.5,1.5,.2,-.1,0xf4ecda);disc(1.56,1.56,.05,-.225,0xc99a3f,true);disc(1.66,1.7,.13,-.315,0xece1c8);
+ const disc=(top,bottom,height,y,color,metal)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,height,72),new THREE.MeshStandardMaterial({color,roughness:metal?.15:.34,metalness:metal?.9:0,envMapIntensity:metal?2.1:.4}));m.position.y=y;m.castShadow=m.receiveShadow=true;stand.add(m);};
+ disc(1.5,1.5,.2,-.1,0xe4e8ec,true);disc(1.56,1.56,.05,-.225,0xffffff,true);disc(1.66,1.7,.13,-.315,0xd3d9de,true); // polished silver
  const floor=shade(.42,-.386);floor.scale.set(4.1,4.1,1);floor.position.x=.12; // on the ground, around the stand
  const under=shade(.5,.006); // under the bag, turns with it
  scene.add(stand);

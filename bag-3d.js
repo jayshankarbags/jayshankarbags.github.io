@@ -1,6 +1,6 @@
 // Bag Studio 3D preview on the product page. Uses the same realistic models as the catalogue.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=16";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=17";
 await fontsReady;
 
 const stage=document.getElementById("stage");

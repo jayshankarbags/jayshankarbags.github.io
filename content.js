@@ -34,7 +34,7 @@ const SITE_DEFAULTS = {
     instagram: "", facebook: "", google: "", indiamart: "", flipkart: "", amazon: ""
   },
   slides: [
-    { title: "Your shop name on every bag", button: "Shop bags", link: "products.html", design: "jayshankar" },
+    { title: "Loop handle bags for your shop", button: "Shop bags", link: "products.html", design: "jayshankar" },
     { title: "D-Cut bags in 7 sizes", button: "See catalogue", link: "catalogue.html", design: "suvidha" },
     { title: "Bags for weddings and special events", button: "Shop bags", link: "products.html?biz=events", design: "wedding" }
   ],

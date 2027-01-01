@@ -1,5 +1,6 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"Loop handle bags for your shop": ["तुमच्या दुकानासाठी लूप हँडल बॅग", "आपकी दुकान के लिए लूप हैंडल बैग"],
 "Type your name and see it on the bag.": ["नाव लिहा आणि ते बॅगवर छापलेलं पाहा.", "नाम लिखें और उसे बैग पर छपा हुआ देखें।"],
 "Another design": ["दुसरे डिझाइन", "दूसरा डिज़ाइन"],
 "Use this design": ["हे डिझाइन वापरा", "यह डिज़ाइन चुनें"],
