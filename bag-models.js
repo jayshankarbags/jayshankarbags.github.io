@@ -303,7 +303,7 @@ export function makeBag(THREE,style,colour,print={}){
   g.computeVertexNormals();group.add(new THREE.Mesh(g,material));
  };
  // front and back panels (cut-outs are transparent in the texture)
- const trim=print.look&&LOOKS[print.look].trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
+ const trim=print.look?LOOKS[print.look].trim:print.trim,same=print.shop||print.look||print.both,front=faceTexture(THREE,style,colour,print);
  for(const s of [1,-1]){
   const map=s>0||same?front:faceTexture(THREE,style,colour,{lines:print.back||["THANK YOU"],ink:print.ink,res:print.res});
   const crease=(u,v)=>(Math.sin(u*9+v*5+s)*Math.sin(v*6+u*2)*.05+Math.sin(u*15-v*8)*Math.sin(v*10+1)*.016+Math.sin(u*Math.PI)*(1-v)*.05)*Math.sin(u*Math.PI);
@@ -315,15 +315,24 @@ export function makeBag(THREE,style,colour,print={}){
  surface((u,v)=>[(u-.5)*w,-h/2+(style==="d-cut-w"?.2*(1-Math.abs(v*2-1)):0),(v-.5)*b],mat({color:trim||shade(.7),flatShading:true}),1,2);
  const tube=(points,r,color)=>group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))),48,r,10,false),mat({color})));
  const top=h/2;
+ // a flat cloth strap, sewn on with a crossed square at both ends
+ const strap=(side,z,color)=>{
+  const wide=.105,leg=.5,low=top-.34,bend=top+.34,line=new THREE.Shape();
+  line.moveTo(-leg-wide,low);line.lineTo(-leg-wide,bend);line.absellipse(0,bend,leg+wide,.58,Math.PI,0,true);line.lineTo(leg+wide,low);line.lineTo(leg-wide,low);line.lineTo(leg-wide,bend);line.absellipse(0,bend,leg-wide,.38,0,Math.PI,false);line.lineTo(-leg+wide,low);line.closePath();
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(line,{depth:.03,bevelEnabled:false,curveSegments:28}),mat({color,bumpMap:null}));m.position.z=side>0?z+.05:z-.08;group.add(m);
+  const a=.085,y=low+.04,p=[];
+  for(const x of [-leg,leg]){const q=[[x-a,y],[x+a,y],[x+a,y+.2],[x-a,y+.2]];for(const [n,o] of [[0,1],[1,2],[2,3],[3,0],[0,2],[1,3]])p.push(...q[n],0,...q[o],0);}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
+  const c=new THREE.Color(color),thread=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:c.r+c.g+c.b>1.5?c.multiplyScalar(.6):c.lerp(new THREE.Color("#ffffff"),.45)}));thread.position.z=side>0?z+.085:z-.085;group.add(thread);
+ };
  for(const s of [1,-1]){
   const z=s*(t/2+.01);
   if(trim){ // flat straps and stitched edge tape in the border colour
-   tube([[-.5,top-.2,0],[-.52,top+.45,0],[0,top+.78,0],[.52,top+.45,0],[.5,top-.2,0]],.09,trim);
-   const strap=group.children.at(-1);strap.scale.z=.2;strap.position.z=z+s*.02;
+   strap(s,z,trim);
    const y=-h/2,e=s*(b/2+.01);
    for(const side of [1,-1])tube([[side*w/2,y,e],[side*w/2,0,s*(depth(.5)/2+.01)],[side*w/2,top,z]],.04,trim);
    tube([[-w/2,y,e],[0,y,e+s*.04],[w/2,y,e]],.04,trim);
-  }else if(style==="loop"||style==="box")tube([[-.5,top-.25,z],[-.52,top+.45,z],[0,top+.72,z],[.52,top+.45,z],[.5,top-.25,z]],.065,shade(.85));
+  }else if(style==="loop"||style==="box")strap(s,z,shade(.86));
   if(style==="drawstring"){
    tube([[-w/2-.12,top-.28,z],[0,top-.33,z],[w/2+.12,top-.28,z]],.035,0xf1ead8);
    tube([[s*(w/2+.12),top-.28,z],[s*(w/2+.3),top-.8,z],[s*(w/2+.08),top-1.35,z]],.035,0xf1ead8);

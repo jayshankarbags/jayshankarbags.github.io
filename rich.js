@@ -44,7 +44,7 @@
   if (wall) SITE.onChange(() => wall.replaceChildren(...SITE.colours.filter(c => PICTURES.includes(c.name)).map(c => {
     const type = TYPES[SHOWN[PICTURES.indexOf(c.name)]], id = (SITE.products.find(p => p.id === type) || SITE.products[0]).id;
     const a = make("a", { href: "product.html?id=" + id + "&colour=" + encodeURIComponent(c.name) + "#customizer" },
-      make("img", { src: "colour-" + c.name.toLowerCase().replace(/ /g, "-") + ".webp", width: 400, height: 440, loading: "lazy", decoding: "async", alt: "" }), make("span", { textContent: c.name }));
+      make("img", { src: "colour-" + c.name.toLowerCase().replace(/ /g, "-") + ".webp?v=2", width: 400, height: 440, loading: "lazy", decoding: "async", alt: "" }), make("span", { textContent: c.name }));
     const light = Math.min(...[1, 3, 5].map(i => parseInt(c.hex.slice(i, i + 2), 16))) > 200;
     a.style.setProperty("--c", light ? "#9fb0bc" : c.hex); return a;
   })));

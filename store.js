@@ -16,6 +16,11 @@ function bagPreview(type, colour, size) {
 }
 const SHELF = ["Red","Blue","Green","Black","Orange","Purple","Brown","Pink","Yellow","Milky White","White"];
 const shelf = () => { const names = SITE.colours.map(c => c.name), first = SHELF.filter(c => names.includes(c)); return first.length ? first : names; };
+// the picture of a bag stands in a room of its own colour; white bags get a silver room, or nobody would see them
+const room = name => {
+  const hex = SITE.colours.find(c => c.name === name)?.hex || "#0f6b66";
+  return Math.min(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))) > 200 ? "#9fb0bc" : hex;
+};
 function itemCard(item, chosen) {
   const i = ITEMS.indexOf(item);
   const shade = typeof chosen === "string" ? chosen : shelf()[i % shelf().length];
@@ -24,7 +29,7 @@ function itemCard(item, chosen) {
   const link = `product.html?id=${item.id}&colour=${encodeURIComponent(shade)}` + (item.size ? "&size=" + item.size : "");
   // little text on the card; colour and quantity open only when asked for
   return `<article class="item bag-item-card" data-id="${item.id}">
-    <a class="pic bag-pic" href="${link}" data-size="${defaultSize}">${bagPreview(item.shape,shade,defaultSize)}</a>
+    <a class="pic bag-pic" href="${link}" data-size="${defaultSize}" style="--c:${SITE.esc(room(shade))}">${bagPreview(item.shape,shade,defaultSize)}</a>
     <h3><a href="${link}">${SITE.esc(item.name)}</a></h3>
     <p class="dim">${sizeText}</p>
     <p class="price">${item.price ? "₹" + (item.price[0] % 1 ? item.price[0].toFixed(2) : item.price[0]) + " / bag" : "Ask for rate"}</p>
@@ -44,6 +49,7 @@ document.addEventListener("change", e => {
   const colour=f.elements.colour.value;
   const pic=card.querySelector(".bag-pic");
   pic.innerHTML=bagPreview(item.shape,colour,size);
+  pic.style.setProperty("--c",room(colour));
   pic.dataset.size=size;
 });
 document.addEventListener("input", e => {
@@ -148,10 +154,21 @@ if (store) {
     help.hidden = pin.hidden && go.hidden;
     return words.filter(w => !PIN_WORD.test(w) && !RATE_WORD.test(w) && !PAGES.some(p => p[0].test(w)) && !(!pin.hidden && /^\d+$/.test(w)));
   };
+  // colour dots: one tap shows every bag in that colour, the first dot shows mixed colours again
+  const dots = document.getElementById("shop-colours");
+  let picked = SITE.colours.some(c => c.name === params.get("colour")) ? params.get("colour") : "";
+  const fillDots = () => dots.replaceChildren(...["", ...SITE.colours.map(c => c.name)].map(name => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.name = name;
+    b.setAttribute("aria-label", name || "All colours"); b.title = name || "All colours";
+    if (name) b.style.setProperty("--c", SITE.colours.find(c => c.name === name).hex);
+    b.addEventListener("click", () => { picked = name; draw(); });
+    return b;
+  }));
   const draw = () => {
     const d = new FormData(filters);
     const type = d.getAll("type"), biz = d.getAll("biz"), size = d.getAll("size");
-    const words = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), shade = words.map(colourOf).find(Boolean);
+    const words = plain(d.get("q")).split(/[\s,]+/).filter(Boolean), shade = words.map(colourOf).find(Boolean) || picked || undefined;
+    dots.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.name === (shade || "")));
     if (words.length) focusBags();
     const q = sideHelp(words).filter(w => !colourOf(w)), max = Number(d.get("max")), sort = d.get("sort");
     const list = ITEMS.filter(i =>
@@ -180,5 +197,5 @@ if (store) {
   filters.addEventListener("submit", e => { e.preventDefault(); openFilters(false); });
   filters.addEventListener("reset", () => setTimeout(draw));
   let first = true;
-  SITE.onChange(() => { if (!first) { fillFilters(); tickFromLink(); } first = false; draw(); });
+  SITE.onChange(() => { if (!first) { fillFilters(); tickFromLink(); } first = false; if (!SITE.colours.some(c => c.name === picked)) picked = ""; fillDots(); draw(); });
 }

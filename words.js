@@ -1,5 +1,7 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"Show bags in this colour": ["या रंगात बॅग दाखवा", "इस रंग में बैग दिखाएँ"],
+"All colours": ["सर्व रंग", "सभी रंग"],
 "Tap a colour and design your bag.": ["रंग दाबा आणि तुमची बॅग बनवा.", "रंग दबाएँ और अपना बैग बनाएँ।"],
 "A colour for every shop": ["प्रत्येक दुकानासाठी खास रंग", "हर दुकान के लिए खास रंग"],
 "Loop handle bags for your shop": ["तुमच्या दुकानासाठी लूप हँडल बॅग", "आपकी दुकान के लिए लूप हैंडल बैग"],

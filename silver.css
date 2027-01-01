@@ -76,8 +76,38 @@ body .colour-wall img{width:min(100%,210px)!important;height:auto!important;marg
 body .colour-wall a:active img{transform:scale(.94)!important}
 @media(hover:hover){body .colour-wall a:hover img{transform:translateY(-6px) scale(1.04)!important}}
 body .colour-wall a:focus-visible{outline:3px solid #161d23!important;outline-offset:-5px!important}
+/* shop: the same yellow wall, colour dots, and every bag in a room of its own colour */
+body main>section.shop-show{padding:0!important;overflow:hidden!important;background:#ffc629!important}
+body .shop-show .wrap{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:24px!important;min-height:230px!important}
+body .shop-show .listing-heading{align-self:center!important;margin:0!important;padding:20px 0!important;border:0!important;background:none!important}
+body .shop-show #shop-title{color:#161d23!important;font-size:clamp(40px,5vw,68px)!important;line-height:1.1!important}
+body main .shop-show .crumb,body main .shop-show .crumb a{color:#2b2204!important}
+body .shop-show-bags{display:flex!important;flex:none!important;margin-bottom:-14px!important}
+body .shop-show-bags img{display:block!important;width:190px!important;height:auto!important;margin:0 0 0 -52px!important;border:0!important;border-radius:0!important;background:none!important}
+body .shop-colours{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0 0 20px!important}
+body .shop-colours button{flex:none!important;display:grid!important;place-items:center!important;width:48px!important;height:48px!important;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;cursor:pointer!important}
+body .shop-colours button::before{content:""!important;box-sizing:border-box!important;width:34px!important;height:34px!important;border:2px solid #fff!important;outline:1px solid #7f8b94!important;border-radius:50%!important;background:var(--c,conic-gradient(#a61b1b,#c2410c,#f2c417,#14603a,#1c3f94,#5b2a78,#b0205f,#a61b1b))!important;transition:transform .2s!important}
+body .shop-colours button[aria-pressed="true"]::before{transform:scale(1.18)!important;outline:3px solid var(--ink2)!important}
+body .shop-colours button:focus-visible{outline:3px solid var(--on,#0d5c3a)!important;outline-offset:-1px!important}
+:root body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 52%,#fff))!important;transition:background-color .3s!important}
+:root[data-theme="dark"] body :is(.items,#store) .bag-item-card .bag-pic[style*="--c"]{background:radial-gradient(72% 60% at 50% 42%,color-mix(in srgb,var(--c) 42%,#77828b),color-mix(in srgb,var(--c) 52%,#1b2227))!important}
+/* our sign: a bag in saffron, white and green (logo.svg) */
+body header .bar .brand{position:relative!important;padding-left:50px!important}
+body header .bar .brand::before{content:""!important;position:absolute!important;left:0!important;top:50%!important;width:42px!important;height:48px!important;transform:translateY(-50%)!important;background:url(logo.svg?v=1) center/contain no-repeat!important}
+body #account .acc-head{border-radius:14px!important;padding:18px!important;background:linear-gradient(100deg,#ff9a3d,#fff 42% 60%,#4fb876)!important;box-shadow:var(--edge)!important}
+body #account .acc-head :is(h1,h1 span){color:#161d23!important}
 @media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
+ body header .bar .brand{padding-left:40px!important}
+ body header .bar .brand::before{width:34px!important;height:40px!important}
+ body .shop-show .wrap{min-height:124px!important;gap:8px!important}
+ body .shop-show .listing-heading{flex:1!important;min-width:0!important;padding:12px 0!important}
+ body .shop-show #shop-title{font-size:31px!important}
+ body .shop-show-bags{margin:0 -14px -8px 0!important}
+ body .shop-show-bags img{width:112px!important;margin-left:-36px!important}
+ body .shop-show-bags img:nth-child(-n+3){display:none!important}
+ body .shop-show-bags img:nth-child(4){margin-left:0!important}
+ body .shop-colours{flex-wrap:nowrap!important;gap:0!important;margin:0 -16px 10px!important;padding:2px 12px!important;overflow-x:auto!important;scrollbar-width:none!important}
  body main>section.colour-show{padding-top:38px!important}
  body .colour-show h2{max-width:9em!important;font-size:42px!important}
  body .colour-show p{font-size:17px!important}
