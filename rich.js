@@ -36,6 +36,19 @@
     if (from?.isConnected && from.width) fly(target); else bump(target);
   }).observe(counts[0], { childList: true, characterData: true, subtree: true });
 
+  // ---- a wall with every bag colour; a tap opens the design page in that colour
+  const wall = document.getElementById("colour-wall");
+  const PICTURES = ["Milky White", "White", "Brown", "Red", "Maroon", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Black"];
+  const TYPES = ["d-cut", "loop-handle", "u-cut"]; // the bag type drawn in each picture
+  const SHOWN = [0, 1, 2, 1, 0, 2, 1, 0, 1, 2, 0, 1];
+  if (wall) SITE.onChange(() => wall.replaceChildren(...SITE.colours.filter(c => PICTURES.includes(c.name)).map(c => {
+    const type = TYPES[SHOWN[PICTURES.indexOf(c.name)]], id = (SITE.products.find(p => p.id === type) || SITE.products[0]).id;
+    const a = make("a", { href: "product.html?id=" + id + "&colour=" + encodeURIComponent(c.name) + "#customizer" },
+      make("img", { src: "colour-" + c.name.toLowerCase().replace(/ /g, "-") + ".webp", width: 400, height: 440, loading: "lazy", decoding: "async", alt: "" }), make("span", { textContent: c.name }));
+    const light = Math.min(...[1, 3, 5].map(i => parseInt(c.hex.slice(i, i + 2), 16))) > 200;
+    a.style.setProperty("--c", light ? "#9fb0bc" : c.hex); return a;
+  })));
+
   // ---- photos of real work, one by one on the whole screen
   const gallery = document.querySelector(".designs.work");
   if (!gallery || !window.HTMLDialogElement) return;

@@ -1,5 +1,6 @@
 /* Glossy silver look for every public page. Loaded last; same layer as shop-look.css, so keep !important on every line.
    Only surfaces change here: sizes and places stay in shop-look.css and rich.css. */
+@property --glow{syntax:"<color>";inherits:true;initial-value:#a61b1b}
 @layer look{
 :root{--ln:#c5ccd2!important;--fld:#828d96!important;--mut:#4b565f!important;--ink2:#161d23!important;--bg:#f4f6f8!important;
  --plate:linear-gradient(180deg,#fff,#eceff2 48%,#dce1e5 51%,#f3f5f7)!important;
@@ -44,7 +45,7 @@ body main>section.alt{background:var(--sf)!important}
 body .designs.work .look-open{border:1px solid #aab4bc!important;padding:4px!important;border-radius:16px!important;background:var(--plate)!important;box-shadow:var(--edge)!important}
 body .designs.work .look-open img{border-radius:11px!important}
 /* the live bag stands in a silver studio */
-body main>section.live{color:var(--ink2)!important;background:linear-gradient(115deg,transparent 30%,#ffffffb8 38%,#ffffff2e 46%,transparent 47%,transparent 64%,#ffffff8c 70%,transparent 76%),linear-gradient(#f6f8f9,#c6ced4 61.8%,#9ea9b1 62%,#dde2e6)!important}
+body main>section.live{color:var(--ink2)!important;transition:--glow .9s!important;background:linear-gradient(115deg,transparent 30%,#ffffff8c 38%,#ffffff1f 46%,transparent 47%,transparent 64%,#ffffff66 70%,transparent 76%),linear-gradient(color-mix(in srgb,var(--glow) 16%,#fff),color-mix(in srgb,var(--glow) 40%,#f2f5f7) 61.8%,color-mix(in srgb,var(--glow) 62%,#dfe5e9) 62%,color-mix(in srgb,var(--glow) 24%,#f2f5f7) 100%)!important}
 body main>section.live::before{opacity:.12!important}
 body .live h1{color:var(--ink2)!important}
 body .live .live-say p{color:#37424a!important}
@@ -57,14 +58,33 @@ body .live-colours button::before{border:2px solid #fff!important;outline:1px so
 body .live-colours button[aria-pressed="true"]::before{border:3px solid #fff!important;outline:2px solid #161d23!important}
 body .live .live-actions a:not(.btn){color:var(--ink2)!important}
 body .live :focus-visible{outline-color:#0d5c3a!important}
-:root[data-theme="dark"] body main>section.live{background:linear-gradient(115deg,transparent 30%,#ffffff1f 38%,#ffffff08 46%,transparent 47%,transparent 64%,#ffffff17 70%,transparent 76%),linear-gradient(#3b464e,#232b31 61.8%,#151b1f 62%,#2c353c)!important}
+:root[data-theme="dark"] body main>section.live{background:linear-gradient(115deg,transparent 30%,#ffffff1f 38%,#ffffff08 46%,transparent 47%,transparent 64%,#ffffff17 70%,transparent 76%),linear-gradient(color-mix(in srgb,var(--glow) 30%,#333d45),color-mix(in srgb,var(--glow) 34%,#1d252b) 61.8%,color-mix(in srgb,var(--glow) 22%,#12181c) 62%,color-mix(in srgb,var(--glow) 24%,#262f35))!important}
 :root[data-theme="dark"] body .live .live-say p{color:#ccd4da!important}
 :root[data-theme="dark"] body .live-more{color:#fff!important}
 :root[data-theme="dark"] body .live :focus-visible{outline-color:#fff!important}
 dialog.look{background:linear-gradient(180deg,#414c54,#1a2127)!important}
 .look .look-step{background:#1a2127cc!important}
+/* the colour show: one bold yellow wall with the bags in front, then a tile for every colour */
+body main>section.colour-show{padding:64px 0 0!important;overflow:hidden!important;background:#ffc629!important}
+body .colour-show .wrap{text-align:left!important}
+body .colour-show h2{margin:0 0 8px!important;max-width:none!important;color:#161d23!important;font-size:clamp(40px,6vw,80px)!important;line-height:1.05!important}
+body .colour-show p{margin:0!important;color:#2b2204!important;font-size:20px!important}
+body .colour-group{display:block!important;width:min(1400px,118vw)!important;max-width:none!important;height:auto!important;margin:-20px 0 -26px 50%!important;transform:translateX(-50%)!important;border:0!important;border-radius:0!important;background:none!important}
+body .colour-wall{position:relative!important;display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:0!important;margin:0!important;padding:0!important}
+body .colour-wall a{display:flex!important;flex-direction:column!important;align-items:center!important;padding:22px 8px 18px!important;border-radius:0!important;overflow:hidden!important;background:color-mix(in srgb,var(--c) 46%,#fff)!important;color:#161d23!important;font-size:18px!important;font-weight:700!important;text-align:center!important;text-decoration:none!important}
+body .colour-wall img{width:min(100%,210px)!important;height:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;transition:transform .25s!important}
+body .colour-wall a:active img{transform:scale(.94)!important}
+@media(hover:hover){body .colour-wall a:hover img{transform:translateY(-6px) scale(1.04)!important}}
+body .colour-wall a:focus-visible{outline:3px solid #161d23!important;outline-offset:-5px!important}
+@media(prefers-reduced-motion:reduce){body main>section.live,body .colour-wall img{transition:none!important}}
 @media(max-width:860px){
- body main>section.live{background:linear-gradient(115deg,transparent 26%,#ffffffb8 36%,#ffffff2e 47%,transparent 48%,transparent 66%,#ffffff8c 74%,transparent 82%),linear-gradient(#f6f8f9,#c6ced4 408px,#9ea9b1 409px,#dde2e6)!important}
- :root[data-theme="dark"] body main>section.live{background:linear-gradient(115deg,transparent 26%,#ffffff1f 36%,#ffffff08 47%,transparent 48%,transparent 66%,#ffffff17 74%,transparent 82%),linear-gradient(#3b464e,#232b31 408px,#151b1f 409px,#2c353c)!important}
+ body main>section.colour-show{padding-top:38px!important}
+ body .colour-show h2{max-width:9em!important;font-size:42px!important}
+ body .colour-show p{font-size:17px!important}
+ body .colour-group{width:175vw!important;margin-top:-4px!important;margin-bottom:-14px!important}
+ body .colour-wall{grid-template-columns:repeat(3,1fr)!important}
+ body .colour-wall a{padding:12px 4px 12px!important;font-size:16px!important}
+ body main>section.live{background:linear-gradient(115deg,transparent 26%,#ffffff8c 36%,#ffffff1f 47%,transparent 48%,transparent 66%,#ffffff66 74%,transparent 82%),linear-gradient(color-mix(in srgb,var(--glow) 16%,#fff),color-mix(in srgb,var(--glow) 40%,#f2f5f7) 408px,color-mix(in srgb,var(--glow) 62%,#dfe5e9) 409px,color-mix(in srgb,var(--glow) 24%,#f2f5f7) 100%)!important}
+ :root[data-theme="dark"] body main>section.live{background:linear-gradient(115deg,transparent 26%,#ffffff1f 36%,#ffffff08 47%,transparent 48%,transparent 66%,#ffffff17 74%,transparent 82%),linear-gradient(color-mix(in srgb,var(--glow) 30%,#333d45),color-mix(in srgb,var(--glow) 34%,#1d252b) 408px,color-mix(in srgb,var(--glow) 22%,#12181c) 409px,color-mix(in srgb,var(--glow) 24%,#262f35))!important}
 }
 }

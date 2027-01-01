@@ -25,7 +25,8 @@ function build(){
  const main=pick(cloth,ink),design=text?{layout:ORDER[n%ORDER.length],name:text,line:"",phone:"",address:"",logo:null,ink:main,accent:second(cloth,accent,main),font:FONTS[letters(text,n)],scale:1}:null;
  disposeBag(holder);
  holder.add(makeBag(THREE,shape,cloth,{res:1024,shop:!design,design,ink:design?.ink,back:[text||"THANK YOU"]}));
- box.style.setProperty("--glow",cloth);
+ // the whole room takes the colour of the bag; a white bag gets a silver room, or nobody would see it
+ const c=new THREE.Color(cloth).convertLinearToSRGB();box.style.setProperty("--glow",Math.min(c.r,c.g,c.b)>.82?"#8796a2":cloth);
  const q=new URLSearchParams({id:product().id,colour:state.colour});if(text){q.set("name",text);q.set("style",n);}
  $("live-go").href="product.html?"+q+"#customizer";
 }
@@ -38,6 +39,7 @@ function change(){
 function tick(now){
  requestAnimationFrame(tick);if(now-last<24)return;
  const gap=now-last,dt=Math.min(gap,60);last=now;if(!seen||document.hidden)return;
+ guide(now);
  // a slow phone first gets a slightly lighter picture, then a bag that only moves when touched; the print stays sharp.
  // The first seconds do not count, because the whole page is still loading
  slow=now>9000&&gap>75&&gap<1500?slow+1:Math.max(0,slow-1);
@@ -81,6 +83,15 @@ function options(){
   b.setAttribute("aria-label",n);b.setAttribute("aria-pressed",n===state.colour);
   b.addEventListener("click",()=>{if(state.colour===n)return;state.colour=n;press(b.parentNode,b);change();});return b;
  }));
+}
+// until somebody touches the stage, the bag shows one colour after another
+const tour=calm?[]:["Blue","Yellow","Green","Pink","Orange","Red"];let touring=0,next=7000;
+const mine=()=>{tour.length=0;};
+box.addEventListener("pointerdown",mine);box.addEventListener("focusin",mine);
+function guide(now){
+ if(!tour.length||touring>=tour.length||now<next||spin)return;
+ next=now+3800;const n=tour[touring++],b=[...$("live-colours").children].find(b=>b.title===n);
+ if(b&&state.colour!==n){state.colour=n;press(b.parentNode,b);change();}
 }
 let timer,request=0;
 $("live-name").addEventListener("input",()=>{
