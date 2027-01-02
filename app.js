@@ -54,7 +54,7 @@
   });
   document.body.append(tabs);
   // every page belongs to a tab, so the bar always shows where the visitor is
-  const PART = { "products.html": "Shop", "product.html": "Shop", "catalogue.html": "Shop", "calculator.html": "Shop", "track.html": "You", "contact.html": "You", "privacy.html": "You", "about.html": "Home", "printing.html": "Home", "bag-printing-marathi.html": "Home", "bag-viewer.html": "Design" };
+  const PART = { "products.html": "Shop", "product.html": "Shop", "catalogue.html": "Shop", "calculator.html": "Shop", "track.html": "You", "contact.html": "You", "privacy.html": "You", "about.html": "Home", "printing.html": "Home", "bag-printing-marathi.html": "Home", "bag-viewer.html": "Design", "cloth-shop-bags.html": "Shop", "medical-shop-bags.html": "Shop", "sweet-shop-bags.html": "Shop", "grocery-shop-bags.html": "Shop", "wedding-gift-bags.html": "Shop" };
   const markTab = () => TABS.forEach(([name, href], i) => {
     const part = page === "product.html" && location.hash === "#customizer" ? "Design" : PART[page], a = tabs.children[i];
     if (href === page) a.setAttribute("aria-current", "page"); else if (name === part) a.setAttribute("aria-current", page === "products.html" ? "page" : "true"); else a.removeAttribute("aria-current");

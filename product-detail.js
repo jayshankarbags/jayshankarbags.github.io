@@ -27,7 +27,7 @@ drawNames();
 function googleData(){
  const root="https://jayshankarbags.github.io/",url=root+"product.html?id="+id,rates=item.sizes.map(s=>SITE.tierRate(s,1000)).filter(Boolean);
  const graph=[{"@type":"BreadcrumbList",itemListElement:[["Home",root],["Shop",root+"products.html"],[item.name,url]].map(([name,link],n)=>({"@type":"ListItem",position:n+1,name,item:link}))}];
- if(rates.length)graph.push({"@type":"Product",name:"Printed "+item.name,description:item.desc,url,image:root+"design-jayshankar.jpg",material:"Non-woven fabric",brand:{"@type":"Brand",name:"Jay Shankar Bag Printing"},
+ if(rates.length)graph.push({"@type":"Product",name:"Printed "+item.name,description:item.desc,url,image:["white","red","blue"].map(c=>root+"bag-"+id+"-"+c+".webp"),material:"Non-woven fabric",brand:{"@type":"Brand",name:"Jay Shankar Bag Printing"},
   offers:{"@type":"AggregateOffer",priceCurrency:"INR",lowPrice:Math.min(...rates),highPrice:Math.max(...rates),offerCount:rates.length,availability:"https://schema.org/MadeToOrder",seller:{"@id":root+"#business"}}});
  let tag=$("google-data");
  if(!tag){tag=document.createElement("script");tag.type="application/ld+json";tag.id="google-data";document.head.append(tag);}

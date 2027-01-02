@@ -313,7 +313,7 @@
   saveCsv("jay-shankar-orders.csv",rows);
  }
  // ---- website visitors: daily totals, loaded when the tab is opened
- const PAGE_NAMES={index:"Home",products:"Shop",product:"Bag page",catalogue:"Catalogue",printing:"Printing",calculator:"Rate calculator",cart:"Cart",track:"Track order",contact:"Contact",about:"About",menu:"Menu",account:"You",privacy:"Privacy","bag-printing-marathi":"Marathi page","bag-viewer":"3D viewer"};
+ const PAGE_NAMES={index:"Home",products:"Shop",product:"Bag page",catalogue:"Catalogue",printing:"Printing",calculator:"Rate calculator",cart:"Cart",track:"Track order",contact:"Contact",about:"About",menu:"Menu",account:"You",privacy:"Privacy","bag-printing-marathi":"Marathi page","bag-viewer":"3D viewer","cloth-shop-bags":"Cloth shop bags","medical-shop-bags":"Medical shop bags","sweet-shop-bags":"Sweet shop bags","grocery-shop-bags":"Grocery shop bags","wedding-gift-bags":"Wedding gift bags"};
  const FROM_NAMES={direct:"Direct or WhatsApp",google:"Google",facebook:"Facebook",instagram:"Instagram",whatsapp:"WhatsApp Web",other:"Other websites"};
  const bagName=key=>{const [id,size]=key.split(" ");return (site.bags().find(p=>p.id===id)?.name||id)+(size?" "+size:"");};
  async function drawVisits(){

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://jayshankarbags.github.io/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://jayshankarbags.github.io/</loc><image:image><image:loc>https://jayshankarbags.github.io/design-jayshankar.jpg</image:loc></image:image><image:image><image:loc>https://jayshankarbags.github.io/work-new-look.webp</image:loc></image:image><image:image><image:loc>https://jayshankarbags.github.io/work-sd-mobile.webp</image:loc></image:image><image:image><image:loc>https://jayshankarbags.github.io/work-pakiza.webp</image:loc></image:image><image:image><image:loc>https://jayshankarbags.github.io/work-arman.webp</image:loc></image:image><image:image><image:loc>https://jayshankarbags.github.io/work-dee-aar.webp</image:loc></image:image></url>
   <url><loc>https://jayshankarbags.github.io/products.html</loc></url>
   <url><loc>https://jayshankarbags.github.io/catalogue.html</loc></url>
   <url><loc>https://jayshankarbags.github.io/menu.html</loc></url>
@@ -9,10 +9,15 @@
   <url><loc>https://jayshankarbags.github.io/about.html</loc></url>
   <url><loc>https://jayshankarbags.github.io/contact.html</loc></url>
   <url><loc>https://jayshankarbags.github.io/bag-printing-marathi.html</loc></url>
-  <url><loc>https://jayshankarbags.github.io/product.html?id=d-cut</loc></url>
-  <url><loc>https://jayshankarbags.github.io/product.html?id=loop-handle</loc></url>
-  <url><loc>https://jayshankarbags.github.io/product.html?id=box</loc></url>
-  <url><loc>https://jayshankarbags.github.io/product.html?id=side-gusset</loc></url>
-  <url><loc>https://jayshankarbags.github.io/product.html?id=drawstring</loc></url>
+  <url><loc>https://jayshankarbags.github.io/product.html?id=d-cut</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-d-cut-red.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/product.html?id=loop-handle</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-loop-handle-red.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/product.html?id=box</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-box-red.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/product.html?id=side-gusset</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-side-gusset-red.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/product.html?id=drawstring</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-drawstring-red.webp</image:loc></image:image></url>
   <url><loc>https://jayshankarbags.github.io/privacy.html</loc></url>
+  <url><loc>https://jayshankarbags.github.io/cloth-shop-bags.html</loc><image:image><image:loc>https://jayshankarbags.github.io/work-dee-aar.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/medical-shop-bags.html</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-d-cut-green.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/sweet-shop-bags.html</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-box-maroon.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/grocery-shop-bags.html</loc><image:image><image:loc>https://jayshankarbags.github.io/bag-side-gusset-green.webp</image:loc></image:image></url>
+  <url><loc>https://jayshankarbags.github.io/wedding-gift-bags.html</loc><image:image><image:loc>https://jayshankarbags.github.io/design-wedding.jpg</image:loc></image:image></url>
 </urlset>
