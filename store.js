@@ -12,7 +12,7 @@ function fillItems() {
 }
 
 function bagPreview(type, colour, size) {
-  return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+SITE.esc(colour)+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="'+SITE.esc(colour)+' non-woven '+type+' bag, size '+(size||"custom")+'">';
+  return '<img class="bag-preview-photo" data-bag="'+type+'" data-colour="'+SITE.esc(colour)+'" src="'+(SITE.picture(type,colour)||"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")+'"'+(document.getElementById("store")?"":' loading="lazy"')+' alt="'+SITE.esc(colour)+' non-woven '+type+' bag, size '+(size||"custom")+'">';
 }
 const SHELF = ["Red","Blue","Green","Black","Orange","Purple","Brown","Pink","Yellow","Milky White","White"];
 const shelf = () => { const names = SITE.colours.map(c => c.name), first = SHELF.filter(c => names.includes(c)); return first.length ? first : names; };
@@ -188,6 +188,26 @@ if (store) {
     document.getElementById("none").hidden = list.length > 0;
   };
   filters.addEventListener("input", draw);
+  // another bag type changes only the bags, so the page does not have to open again
+  let shown = location.search, opening = false;
+  const openType = type => {
+    shown = location.search; opening = true; filters.reset(); opening = false; if (search) search.value = ""; picked = "";
+    filters.querySelectorAll('[name="type"]').forEach(b => { b.checked = b.value === type; });
+    main.classList.remove("focused"); if (type) main.classList.add("focused");
+    draw();
+  };
+  const typeOf = url => { const keys = [...url.searchParams.keys()]; return url.origin === location.origin && url.pathname === location.pathname && !url.hash && keys.every(k => k === "type") ? url.searchParams.get("type") || "" : null; };
+  document.addEventListener("click", e => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const url = new URL(a.href), type = typeOf(url);
+    if (type === null) return;
+    e.preventDefault();
+    if (url.href !== location.href) history.pushState(null, "", url.href);
+    openType(type); scrollTo({ top: 0, behavior: "instant" });
+    const nav = document.getElementById("nav"); if (nav.classList.contains("open")) document.getElementById("menu").click();
+  });
+  addEventListener("popstate", () => { if (location.search === shown) return; const type = typeOf(new URL(location.href)); if (type === null) location.reload(); else openType(type); });
   const externalSearch = document.getElementById("shop-search");
   if (externalSearch) externalSearch.addEventListener("input", draw);
   // on phones the filters stay closed until the Filter button is tapped
@@ -195,7 +215,7 @@ if (store) {
   const openFilters = on => { side.classList.toggle("open", on); toggle.setAttribute("aria-expanded", String(on)); };
   toggle.addEventListener("click", () => openFilters(!side.classList.contains("open")));
   filters.addEventListener("submit", e => { e.preventDefault(); openFilters(false); });
-  filters.addEventListener("reset", () => setTimeout(draw));
+  filters.addEventListener("reset", () => { if (!opening) setTimeout(draw); });
   let first = true;
   SITE.onChange(() => { if (!first) { fillFilters(); tickFromLink(); } first = false; if (!SITE.colours.some(c => c.name === picked)) picked = ""; fillDots(); draw(); });
 }

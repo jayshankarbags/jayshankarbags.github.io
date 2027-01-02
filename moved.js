@@ -20,3 +20,11 @@
     }
   } catch (error) { console.warn("Saved things were not brought over:", error.message); }
 })();
+
+// From one of our pages to the next, the browser keeps the old page until the new one is complete, so nobody sees it being put together.
+(() => {
+  if (!document.referrer.startsWith(location.origin + "/")) return;
+  const wait = document.createElement("link");
+  wait.rel = "expect"; wait.href = "#page-end"; wait.setAttribute("blocking", "render");
+  document.currentScript.after(wait);
+})();

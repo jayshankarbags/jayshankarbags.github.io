@@ -2,9 +2,8 @@
 // <img data-bag data-colour> in a card or stage shows a ready picture and becomes a live bag (photo-studio.js). Everywhere else the picture is enough:
 // bag-<shape>-<colour>.webp, drawn earlier from the same 3D bags. 3D also draws the pictures of a colour or phone number the owner has changed.
 const DEFAULTS={"d-cut":"Red","loop-handle":"Blue",box:"Brown","side-gusset":"Milky White",drawstring:"Purple"};
-const COLOURS=["Milky White","White","Brown","Red","Maroon","Orange","Yellow","Green","Blue","Purple","Pink","Black"],PHONE="80100 96795",PLACE="Bolhegaon, Nagapur";
 const live=i=>i.closest(".bag-pic,[data-spin]"),key=i=>i.dataset.bag+"|"+i.dataset.colour;
-const ready=i=>{const c=i.dataset.colour||DEFAULTS[i.dataset.bag];return DEFAULTS[i.dataset.bag]&&COLOURS.includes(c)&&!SITE.hex(c)&&SITE.phone()===PHONE&&SITE.shop.short===PLACE?"bag-"+i.dataset.bag+"-"+c.toLowerCase().replace(/ /g,"-")+".webp?v=2":"";};
+const ready=i=>SITE.picture(i.dataset.bag,i.dataset.colour||DEFAULTS[i.dataset.bag]);
 // 3D is only started while the page stands still: building a bag during scrolling would make the page stick
 let moved=0;addEventListener("scroll",()=>{moved=performance.now();},{passive:true});
 const quiet=()=>new Promise(r=>{const look=()=>{const left=moved?moved+180-performance.now():0;left>0?setTimeout(look,left):r();};look();});
@@ -28,6 +27,7 @@ function scan(){
   const file=i.dataset.art?"":i.dataset.look?"bag-look-"+i.dataset.look+".webp?v=2":ready(i),turns=live(i),now=key(i)+file;
   if(seen.get(i)===now)continue;seen.set(i,now);
   if(file&&(!turns||/^data:/.test(i.src))){i.decoding="async";i.loading=turns?"lazy":"auto";i.onerror=()=>{i.onerror=null;if(!turns)near.observe(i);};i.src=file;} // a live bag shows its picture until it is built
+  else if(!file&&/(^|\/)bag-[^/]*\.webp/.test(i.src))i.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; // that picture is no longer right
   if(!file||turns){near.unobserve(i);near.observe(i);}
  }
 }
