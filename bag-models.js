@@ -264,8 +264,9 @@ function drawDesign(x,H,style,cloth,d){
 
 // one printed side of a bag as a flat picture; plain leaves out the fabric grain and stitches
 export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,design,plain,res=512}){
+ // willReadFrequently keeps the print in ordinary memory: a phone empties the other kind while the page is in the background
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
- const x=steadyText(c.getContext("2d",{willReadFrequently:true})); // kept in ordinary memory: a phone empties the other kind while the page is in the backgroundx.scale(res/512,c.height/H);
+ const x=steadyText(c.getContext("2d",{willReadFrequently:true}));x.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
  if(art&&!wedding)x.drawImage(art,0,0,512,H);
  // fabric grain

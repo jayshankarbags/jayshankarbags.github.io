@@ -1,5 +1,5 @@
 // Poster maker for WhatsApp status and posts. Everything is drawn on this device: rates, phone number and address come from content.js.
-import { portrait } from "./photo-studio.js?v=28";
+import { portrait } from "./photo-studio.js?v=29";
 
 const $ = id => document.getElementById(id), form = $("poster-form"), canvas = $("poster"), x = canvas.getContext("2d"), note = $("poster-note");
 const say = text => window.translate ? translate(text) : text;

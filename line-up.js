@@ -1,7 +1,7 @@
 // The top of the home page: 3D bags hang on a steel rail that runs away from the visitor. The next bag comes in from the right,
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=25";
 import {shop} from "./rail-shop.js?v=1";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -17,7 +17,7 @@ async function draw(list){
  await quiet();waiting=false;
  const now=[...wanted];wanted=new Set();const go=now.filter(i=>close(i)||(near.observe(i),false)); // what was only passed by waits for the next visit
  if(!go.length)return;
- studio??=import("./photo-studio.js?v=28");studio.then(s=>go.forEach(s.develop),e=>{studio=null;console.warn("3D bags unavailable",e);});
+ studio??=import("./photo-studio.js?v=29");studio.then(s=>go.forEach(s.develop),e=>{studio=null;console.warn("3D bags unavailable",e);});
 }
 // a slide show gets all its bags together, or the next slide would arrive empty
 const near=new IntersectionObserver(l=>{const list=new Set();for(const e of l)if(e.isIntersecting){const show=e.target.closest(".banner");for(const i of show?show.querySelectorAll("img[data-bag]"):[e.target]){near.unobserve(i);list.add(i);}}if(list.size)draw(list);},{rootMargin:"300px 0px"});
@@ -38,7 +38,7 @@ SITE.onChange(scan); // runs now, and again when the owner's own colours or phon
 const stage=document.getElementById("live"),rail=document.getElementById("line-up");
 if(stage){
  const railDone=new Promise(r=>{const look=()=>{if(!rail||rail.hidden||rail.matches(".ready,.flat")){r();watch.disconnect();}},watch=new MutationObserver(look);if(rail)watch.observe(rail,{attributes:true});look();setTimeout(r,9000);});
- let asked=false;const start=()=>{if(asked)return;asked=true;eye.disconnect();railDone.then(quiet).then(()=>import("./live-bag.js?v=11")).catch(e=>console.warn("3D bag unavailable",e));};
+ let asked=false;const start=()=>{if(asked)return;asked=true;eye.disconnect();railDone.then(quiet).then(()=>import("./live-bag.js?v=12")).catch(e=>console.warn("3D bag unavailable",e));};
  const eye=new IntersectionObserver(l=>{if(l.at(-1).isIntersecting)start();},{rootMargin:innerWidth<861?"0px 0px -14% 0px":"200px 0px"});
  eye.observe(stage);for(const t of ["pointerdown","focusin"])stage.addEventListener(t,start,{once:true});
 }
