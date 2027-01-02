@@ -30,17 +30,28 @@ function write(x,text,l,y,max,{font=BODY,px=42,weight="500",ink=INK,align="left"
  rows.push(row);rows.slice(0,lines).forEach((r,i)=>x.fillText(r,l,y+i*step,max));
  return y+Math.min(rows.length,lines)*step;
 }
-function paper(x,left){ // left: this page lies left of the wire
- x.fillStyle="#fffdf5";x.fillRect(0,0,W,H);
- x.fillStyle="#b4cde6";for(let y=190;y<H-50;y+=LINE)x.fillRect(0,y,W,2);
- x.fillStyle="#e79a95";x.fillRect(left?W-112:110,0,3,H);
- const g=x.createLinearGradient(left?W:0,0,left?W-150:150,0);g.addColorStop(0,"rgba(70,50,20,.20)");g.addColorStop(1,"rgba(70,50,20,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
- x.fillStyle="#3a3f45";for(let i=0;i<RINGS;i++){const y=(i+.5)*H/RINGS;for(const d of [-9,9]){x.beginPath();x.arc(left?W-30:30,y+d,6.5,0,7);x.fill();}}
+function paper(x,left){ // left: this page lies left of the wire. Smooth white card under a clear film
+ x.fillStyle="#fbfcfd";x.fillRect(0,0,W,H);
  return left?{l:44,r:W-140}:{l:140,r:W-44};
 }
+function film(x,left){ // over the finished page: the fold, the holes and the clear edge of the lamination
+ const g=x.createLinearGradient(left?W:0,0,left?W-130:130,0);g.addColorStop(0,"rgba(18,28,40,.26)");g.addColorStop(1,"rgba(18,28,40,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(let i=0;i<RINGS;i++){const y=(i+.5)*H/RINGS;for(const d of [-9,9]){x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.arc(left?W-30:30,y+d,9.5,0,7);x.fill();x.fillStyle="#2b3138";x.beginPath();x.arc(left?W-30:30,y+d,6.5,0,7);x.fill();}}
+ const edge=(inset,width,colour)=>{x.strokeStyle=colour;x.lineWidth=width;x.beginPath();if(left)x.roundRect(inset,inset,W+40,H-inset*2,ROUND-inset);else x.roundRect(-40,inset,W+40-inset,H-inset*2,ROUND-inset);x.stroke();};
+ edge(7,15,"#dfe8ec");edge(1.5,3,"#ffffff");edge(15,2,"rgba(20,40,60,.28)");
+}
+function corners(c,left){ // the outer corners are cut round, as on a laminated card
+ const x=c.getContext("2d");x.save();x.globalCompositeOperation="destination-in";x.fillStyle="#000";x.beginPath();if(left)x.roundRect(0,0,W+60,H,ROUND);else x.roundRect(-60,0,W+60,H,ROUND);x.fill();x.restore();
+}
+const ROUND=36,BAND=222,NAVY="#10295c";
 const RINGS=14;
-function heading(x,text,b){write(x,t(text),b.l,172,b.r-b.l,{font:SIGN,px:72,lines:1});x.strokeStyle=RED;x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(b.l,206);x.quadraticCurveTo((b.l+b.r)/2,194,b.l+Math.min(430,b.r-b.l),205);x.stroke();}
-const foot=(x,n,b,left)=>write(x,String(n),left?b.l:b.r,H-22,200,{px:34,ink:SOFT,align:left?"left":"right"});
+const sunny=hex=>{const n=parseInt(hex.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150;};
+function heading(x,text,b,tone=NAVY){ // a printed band across the whole page
+ const g=x.createLinearGradient(0,0,W,BAND);g.addColorStop(0,tone);g.addColorStop(1,tone);x.fillStyle=g;x.fillRect(0,0,W,BAND);
+ const d=x.createLinearGradient(0,0,0,BAND);d.addColorStop(0,"rgba(255,255,255,.14)");d.addColorStop(1,"rgba(0,0,0,.16)");x.fillStyle=d;x.fillRect(0,0,W,BAND);
+ x.fillStyle="#e3b45c";x.fillRect(0,BAND-8,W,8);write(x,t(text),b.l,148,b.r-b.l,{font:SIGN,px:78,lines:1,ink:sunny(tone)?"#1b1d22":"#fff"});
+}
+const foot=(x,n,b,left)=>write(x,String(n),left?b.l:b.r,H-34,200,{px:34,ink:SOFT,align:left?"left":"right"});
 
 // ---- the pages
 // The same approximate rates as the automatic quotation (admin: Order cost, Standard rates): size, rate for 500 bags, rate for 1,000 bags.
@@ -60,9 +71,8 @@ function bagPage(p){
  return {title:p.name,button:"Order this bag",shape:p.shape,first,colour:first,
   get link(){return "product.html?id="+encodeURIComponent(p.id)+"&colour="+encodeURIComponent(this.colour);},
   draw(x,b,again,popped){
-   heading(x,p.name,b);
-   const hex=hexOf(this.colour),c=pale(hex)?"#6f86a8":hex,g=x.createLinearGradient(0,PANEL.y,0,PANEL.y+PANEL.h);g.addColorStop(0,c+"26");g.addColorStop(.72,c+"52");g.addColorStop(.721,c+"8c");g.addColorStop(1,c+"66");
-   x.fillStyle="#fffdf5";x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);x.fillStyle=g;x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);
+   const hex=hexOf(this.colour),c=pale(hex)?"#6f86a8":hex,g=x.createLinearGradient(0,BAND,0,PANEL.y+PANEL.h);g.addColorStop(0,c+"2e");g.addColorStop(.72,c+"5c");g.addColorStop(.721,c+"9c");g.addColorStop(1,c+"74");
+   heading(x,p.name,b,pale(hex)?"#3d5273":hex);x.fillStyle=g;x.fillRect(0,BAND,W,PANEL.y+PANEL.h-BAND);
    if(!popped){const img=picture("book-"+p.shape+".webp",again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
    // cloth samples: a tap shows the bag in that colour
    this.hits=[];const pitch=(b.r-b.l)/6;
@@ -79,11 +89,11 @@ function bagPage(p){
 function ratePage(p){
  const rows=ratesOf(p).slice(0,10),two=rows.some(r=>Number(r.r500));
  return {title:"Sizes and rates",link:"product.html?id="+encodeURIComponent(p.id),button:"Order this bag",sub:true,draw(x,b){
-  heading(x,"Sizes and rates",b);write(x,t(p.name),b.l,272,b.r-b.l,{px:44,weight:"600",lines:1});
-  const hex=hexOf(FIRST[p.shape]),c500=b.r-236,top=300,step=rows.length>8?66:76,money=n=>Number(n)?SITE.money(n):"–";
-  x.fillStyle=pale(hex)||FIRST[p.shape]==="Yellow"?"#8a6500":hex;x.beginPath();x.roundRect(b.l,top,b.r-b.l,70,[10,10,0,0]);x.fill();
+  heading(x,"Sizes and rates",b,pale(hexOf(FIRST[p.shape]))?NAVY:hexOf(FIRST[p.shape]));write(x,t(p.name),b.l,282,b.r-b.l,{px:44,weight:"600",lines:1});
+  const hex=hexOf(FIRST[p.shape]),c500=b.r-236,top=308,step=rows.length>8?66:76,money=n=>Number(n)?SITE.money(n):"–";
+  x.fillStyle=NAVY;x.beginPath();x.roundRect(b.l,top,b.r-b.l,70,[10,10,0,0]);x.fill();
   const head={px:37,weight:"600",ink:"#fff",lines:1};write(x,t("Size"),b.l+22,top+47,250,head);if(two)write(x,t("500 bags"),c500,top+47,210,{...head,align:"right"});write(x,t("1,000 bags"),b.r-20,top+47,210,{...head,align:"right"});
-  rows.forEach((s,i)=>{const y=top+70+i*step,base=y+step*.66;x.fillStyle=i%2?"#fffdf5":"#f1ece0";x.fillRect(b.l,y,b.r-b.l,step);
+  rows.forEach((s,i)=>{const y=top+70+i*step,base=y+step*.66;x.fillStyle=i%2?"#fbfcfd":"#e9eff4";x.fillRect(b.l,y,b.r-b.l,step);
    write(x,t(SITE.niceSize(s.size)),b.l+22,base,280,{px:41,lines:1});if(two)write(x,money(s.r500),c500,base,190,{px:42,weight:"600",align:"right",lines:1});write(x,money(s.bulk),b.r-20,base,190,{px:44,weight:"700",ink:RED,align:"right",lines:1});});
   x.strokeStyle="#1d2b5266";x.lineWidth=2;x.beginPath();x.roundRect(b.l,top,b.r-b.l,70+rows.length*step,10);x.stroke();
   write(x,t("Approximate rate for one bag. GST and freight extra."),b.l,1080,b.r-b.l-70,{px:33,ink:SOFT,lines:1});
@@ -94,7 +104,7 @@ function pages(){
  const bags=SITE.visible,list=[],grid=(x,items,top,cols,w,h,b,one)=>items.forEach((it,i)=>one(it,b.l+i%cols*((b.r-b.l-w)/(cols-1)),top+Math.floor(i/cols)*h));
  list.push({title:"In this book",link:"products.html",button:"Shop all",hits:[],draw(x,b){
   heading(x,"In this book",b);this.hits=[];
-  list.map((p,n)=>[p,n]).filter(([p,n])=>n&&!p.sub).forEach(([p,n],i)=>{const y=302+i*72;if(y>1130)return;
+  list.map((p,n)=>[p,n]).filter(([p,n])=>n&&!p.sub).forEach(([p,n],i)=>{const y=312+i*72;if(y>1130)return;
    write(x,t(p.title),b.l,y,b.r-b.l-90,{px:42,lines:1});write(x,String(n+1),b.r,y,80,{px:42,weight:"700",ink:RED,align:"right"});
    x.strokeStyle="#9fb0c8";x.lineWidth=2;x.setLineDash([3,9]);x.beginPath();x.moveTo(b.l,y+14);x.lineTo(b.r,y+14);x.stroke();x.setLineDash([]);
    this.hits.push({l:0,r:W,t:y-50,b:y+22,page:n});});
@@ -102,20 +112,20 @@ function pages(){
  bags.forEach(p=>{list.push(bagPage(p));if(ratesOf(p).length)list.push(ratePage(p));}); // in the open book: the bag on the left, its rates on the right
  list.push({title:"Colours",link:"index.html#colours",button:"See all colours",draw(x,b,again){
   heading(x,"Colours",b);
-  grid(x,SITE.colours.slice(0,12),240,3,222,226,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=4",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
+  grid(x,SITE.colours.slice(0,12),250,3,222,222,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=4",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
  }});
  const ready=SITE.styles.map(s=>{const d=SITE_DESIGNS[s.design];return d&&{caption:s.caption,src:d.look?"book-look-"+d.look+".webp":d.src};}).filter(s=>s?.src).slice(0,6);
  if(ready.length)list.push({title:"Ready designs",link:"product.html?id=d-cut#customizer",button:"Design your bag",draw(x,b,again){
   heading(x,"Ready designs",b);
-  grid(x,ready,240,2,342,304,b,(s,l,top)=>{x.fillStyle="#1d2b5214";x.fillRect(l,top,342,284);const img=picture(s.src,again);if(img)contain(x,img,l+4,top+6,334,212);write(x,t(s.caption),l+171,top+250,326,{px:29,weight:"600",align:"center",lines:2,step:30});});
+  grid(x,ready,250,2,342,300,b,(s,l,top)=>{x.fillStyle="#1d2b5214";x.fillRect(l,top,342,284);const img=picture(s.src,again);if(img)contain(x,img,l+4,top+6,334,212);write(x,t(s.caption),l+171,top+250,326,{px:29,weight:"600",align:"center",lines:2,step:30});});
  }});
  const work=SITE.work.filter(w=>w.photo).slice(0,4);
  if(work.length)list.push({title:"Our real work",link:"index.html#work",button:"See all photos",draw(x,b,again){
   heading(x,"Our real work",b);
-  grid(x,work,250,2,342,452,b,(w,l,top)=>{x.save();x.shadowColor="rgba(30,25,15,.4)";x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle="#fff";x.fillRect(l,top,342,428);x.restore();const img=picture(SITE.photo(w.photo),again);if(img)cover(x,img,l+14,top+14,314,340);write(x,t(w.caption),l+171,top+402,314,{px:32,weight:"600",align:"center",lines:1});});
+  grid(x,work,256,2,342,448,b,(w,l,top)=>{x.save();x.shadowColor="rgba(30,25,15,.4)";x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle="#fff";x.fillRect(l,top,342,428);x.restore();const img=picture(SITE.photo(w.photo),again);if(img)cover(x,img,l+14,top+14,314,340);write(x,t(w.caption),l+171,top+402,314,{px:32,weight:"600",align:"center",lines:1});});
  }});
  list.push({title:"How to order",link:"contact.html",button:"Request a quote",draw(x,b){
-  heading(x,"How to order",b);let y=310;
+  heading(x,"How to order",b);let y=330;
   [["Tell us what you need","Bag, size, colour and quantity. Minimum 500 bags for each size and colour."],["See the design first","Printing starts after you say yes."],["Pay the advance",t("An advance to start, the rest when your bags are sent.")],["Get your bags","In about 10 days."]].forEach(([head,text],i)=>{
    x.fillStyle=RED;x.beginPath();x.arc(b.l+34,y-16,34,0,7);x.fill();write(x,String(i+1),b.l+34,y,60,{px:44,weight:"700",ink:"#fff",align:"center"});
    write(x,t(head),b.l+92,y,b.r-b.l-92,{px:46,weight:"700",lines:1});y=write(x,t(text),b.l+92,y+LINE,b.r-b.l-92,{px:38,ink:SOFT,lines:3,step:50})+62;});
@@ -149,7 +159,7 @@ function face(pageAt,left,again,popped){
 function paint(c,at,left,again,popped){
  const x=c.getContext("2d",{willReadFrequently:true});x.setTransform(1,0,0,1,0,0);x.setLineDash([]);
  if(at==="cover")return coverFace(x,again);if(at==="end")return endPaper(x);
- const b=paper(x,left);if(typeof at==="number"&&PAGES[at]){PAGES[at].draw(x,b,again,popped);foot(x,at+1,b,left);}
+ const b=paper(x,left);if(typeof at==="number"&&PAGES[at]){PAGES[at].draw(x,b,again,popped);foot(x,at+1,b,left);}film(x,left);
 }
 let PAGES=[];
 
@@ -165,6 +175,15 @@ async function start(){
  const el=renderer.domElement;el.tabIndex=0;el.setAttribute("role","img");
 
  const plain=color=>new THREE.MeshStandardMaterial({color,roughness:.92,envMapIntensity:.25});
+ // The clear film: bands of light that lie still on a flat page and run over it when it bends. Printed letters stay readable, because
+ // on white card the light adds little and on dark print it adds much, as on a real laminated page.
+ const shine={value:.12};
+ const laminate=(m,power,even)=>{m.onBeforeCompile=q=>{q.uniforms.shine=shine;q.uniforms.power={value:power};
+  q.fragmentShader="uniform float shine;uniform float power;\n"+q.fragmentShader.replace("#include <opaque_fragment>",`{
+   vec3 to=normalize(vViewPosition),back=reflect(-to,normal);float q=mod(back.x*1.1+back.y*.5+shine+.45,.76)-.45;
+   float band=smoothstep(-.02,.05,q)*(1.-smoothstep(.13,.2,q))+.6*smoothstep(.235,.25,q)*(1.-smoothstep(.275,.295,q))+.35*smoothstep(-.42,-.3,q)*(1.-smoothstep(-.2,-.1,q));
+   float edge=pow(1.-max(dot(normal,to),0.),3.);outgoingLight=outgoingLight*.9+vec3(.93,.97,1.)*power*${even?"1.":"(.1+.28*smoothstep(.41,.45,vMapUv.y)+.62*smoothstep(.79,.83,vMapUv.y))"}*(band*(1.+edge*2.5)+edge*.5);}
+  #include <opaque_fragment>`);};m.customProgramCacheKey=()=>"film"+!!even;return m;};
  const add=(g,m,x=0,y=0,z=0,to=book)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;to.add(o);return o;};
  // the green cutting mat of a print shop
  const mat=document.createElement("canvas");mat.width=mat.height=512;{const x=mat.getContext("2d",{willReadFrequently:true});x.fillStyle="#17634a";x.fillRect(0,0,512,512);x.strokeStyle="rgba(214,240,205,.24)";x.lineWidth=1.5;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,512);x.moveTo(0,i*64);x.lineTo(512,i*64);x.stroke();}x.strokeStyle="rgba(226,246,214,.5)";x.lineWidth=3;x.strokeRect(0,0,512,512);}
@@ -173,19 +192,20 @@ async function start(){
 
  // ---- sheets
  let wide=false,sheets=[],turned=0,last=0,rings=null,blocks={},board=null;
- const blank={};const blankMap=left=>blank[left]||(blank[left]=texture(face(null,left)));
+ const blank={};const blankMap=left=>blank[left]||(blank[left]=texture(cut(face(null,left),left)));
+ const cut=(c,left)=>{corners(c,left);return c;};
  function texture(c){const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;m.anisotropy=8;return m;}
  const where=p=>p<0?0:wide?(p%2?1+(p+1)/2:1+p/2):p+1; // how many sheets are turned when page p can be read
  const NX=20,NY=8;
  function sheet(i){
   const s={i,a:0,front:i===0?"cover":wide?(i-1)*2:i-1,back:i===0?"end":wide?(i-1)*2+1:null,tween:null,maps:{}};
   if(i===0){
-   s.pivot=new THREE.Group();book.add(s.pivot);const edge=plain("#1b1b1d");s.fm=new THREE.MeshStandardMaterial({roughness:1,metalness:1,envMapIntensity:1.5});s.bm=plain("#fff");
+   s.pivot=new THREE.Group();book.add(s.pivot);const edge=plain("#1b1b1d");s.fm=laminate(new THREE.MeshStandardMaterial({roughness:1,metalness:1,envMapIntensity:1.5}),.1,true);s.bm=plain("#fff");
    add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),[edge,edge,edge,edge,s.fm,s.bm],GAP+(PW+.06)/2,0,0,s.pivot);s.parts=[s.pivot];
   }else{
    const g=new THREE.PlaneGeometry(1,1,NX,NY),g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute("position",g.attributes.position);g2.setAttribute("normal",g.attributes.normal);
    const uv=g.attributes.uv.clone();for(let k=0;k<uv.count;k++)uv.setX(k,1-uv.getX(k));g2.setAttribute("uv",uv);
-   s.fm=plain("#fff");s.bm=plain("#fff");s.bm.side=THREE.BackSide;s.fm.shadowSide=THREE.DoubleSide;
+   s.fm=laminate(plain("#fff"),.3);s.bm=laminate(plain("#fff"),.3);s.fm.alphaTest=s.bm.alphaTest=.5;s.bm.side=THREE.BackSide;s.fm.shadowSide=THREE.DoubleSide;
    const A=add(g,s.fm),B=add(g2,s.bm);B.castShadow=false;A.frustumCulled=B.frustumCulled=false;s.g=g;s.parts=[A,B];
   }
   // coloured tabs on the edge of the bag pages, as in a real index book
@@ -218,7 +238,7 @@ async function start(){
   if(at===null||(typeof at==="number"&&at>=PAGES.length)){m.map=blankMap(left);m.needsUpdate=true;s.maps[side]={blank:true};return;}
   if(at==="cover"){const f=document.createElement("canvas");f.width=W/2;f.height=H/2;s.foil=f;s.fm.roughnessMap=s.fm.metalnessMap=new THREE.CanvasTexture(f);}
   const c=document.createElement("canvas");c.width=W;c.height=H;const map=texture(c),rec=s.maps[side]={c,map,popped:false};
-  rec.paint=()=>{paint(c,at,left,rec.paint,rec.popped);if(at==="cover"){foil(c,s.foil);s.fm.metalnessMap.needsUpdate=true;}map.needsUpdate=true;dirty=true;};
+  rec.paint=()=>{paint(c,at,left,rec.paint,rec.popped);if(at==="cover"){foil(c,s.foil);s.fm.metalnessMap.needsUpdate=true;}else if(at!=="end")corners(c,left);map.needsUpdate=true;dirty=true;};
   rec.paint();m.map=map;m.needsUpdate=true;
  }
  function undress(s,side){const r=s.maps[side];if(!r)return;delete s.maps[side];if(r.map){r.map.dispose();r.c.width=1;}const m=side==="front"?s.fm:s.bm;m.map=s.i?blankMap(side==="back"):null;m.needsUpdate=true;}
@@ -235,7 +255,7 @@ async function start(){
   sheets.forEach(s=>{undress(s,"front");undress(s,"back");s.parts.forEach(o=>o.removeFromParent());if(s.tab){s.tab.removeFromParent();s.tab.children.forEach(o=>o.material.map.dispose());}});dropBags();
   const n=1+(wide?Math.ceil(PAGES.length/2):PAGES.length);sheets=Array.from({length:n},(_,i)=>null);for(let i=0;i<n;i++)sheets[i]=sheet(i);
   last=wide?(PAGES.length%2?n-1:n):n-1;
-  if(!blocks.right){const g=new THREE.BoxGeometry(PW,PH,1),m=plain("#efe8d6");blocks.right=add(g,m,GAP+PW/2);blocks.left=add(g,m,-GAP-PW/2);board=add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),plain("#1b1b1d"),GAP+(PW+.06)/2,0,-.05);
+  if(!blocks.right){const m=plain("#e6edf1"),pile=side=>{const o=ROUND/H*PH,w=PW/2,h=PH/2,q=new THREE.Shape();q.moveTo(-side*w,-h);q.lineTo(side*(w-o),-h);q.quadraticCurveTo(side*w,-h,side*w,o-h);q.lineTo(side*w,h-o);q.quadraticCurveTo(side*w,h,side*(w-o),h);q.lineTo(-side*w,h);const g=new THREE.ExtrudeGeometry(q,{depth:1,bevelEnabled:false,curveSegments:6});g.translate(0,0,-.5);return g;};blocks.right=add(pile(1),m,GAP+PW/2);blocks.left=add(pile(-1),m,-GAP-PW/2);board=add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),plain("#1b1b1d"),GAP+(PW+.06)/2,0,-.05);
    // a satin ribbon to mark the page
    const rg=new THREE.PlaneGeometry(.17,.62,2,10),rp=rg.attributes.position;for(let i=0;i<rp.count;i++){const v=.31-rp.getY(i);rp.setZ(i,.1-.13*Math.min(1,v/.42)+.02*Math.sin(v*9));if(v>.61&&Math.abs(rp.getX(i))<.01)rp.setY(i,-.22);rp.setX(i,rp.getX(i)+.05*v*v);}rg.computeVertexNormals();
    const ribbon=add(rg,new THREE.MeshStandardMaterial({color:"#7d0a14",roughness:.42,envMapIntensity:.6,side:THREE.DoubleSide}),GAP+PW*.7,-PH/2-.2);ribbon.castShadow=true;
@@ -259,11 +279,11 @@ async function start(){
   dropBags();const now=sheets[turned],before=sheets[turned-1];
   if(now&&typeof now.front==="number")raise(now.front,now.maps.front,false,high(now)[0]);
   if(wide&&before&&typeof before.back==="number")raise(before.back,before.maps.back,true,high(before)[1]);
-  awake=performance.now();label();dirty=true;
+  awake=performance.now();lit=awake;label();dirty=true;
  }
 
  // ---- turning
- let dirty=true,awake=0,aim=null,centre=null;
+ let dirty=true,awake=0,lit=0,aim=null,centre=null;
  function turn(s,to,wait=0,time=900){s.tween={from:s.a,to,start:performance.now()+wait,time:calm?1:time*(.35+.65*Math.abs(to-s.a)/Math.PI)};}
  function go(n){
   n=Math.max(0,Math.min(last,n));if(n===turned&&!sheets.some(s=>s.held))return;
@@ -296,6 +316,8 @@ async function start(){
   const f=frame();if(!centre)centre=f;if(Math.abs(f.x-centre.x)+Math.abs(f.d-centre.d)>.002){const k=calm?1:Math.min(1,dt*.006);centre={x:centre.x+(f.x-centre.x)*k,d:centre.d+(f.d-centre.d)*k};dirty=true;}
   // the bag rises from the paper, then sways for a while and rests to save the battery
   for(const b of bags){const age=now-b.born;if(age<900||now-awake<14000&&!calm||!b.done){const k=calm?1:Math.min(1,Math.max(0,age/800)),pop=1+2.2*(k-1)**3+1.2*(k-1)**2;b.group.scale.setScalar(Math.max(.001,b.k*pop));b.group.rotation.set(.1,-.38+Math.sin(Math.max(0,age-800)*.0011)*.42,0);b.done=k===1;if(age<900||now-slow>30)dirty=true;}}
+  // after a page is turned the light runs over the film once and comes to rest at the edge
+  if(!calm){const k=Math.min(1,(now-lit)/1700),e=1-(1-k)**3,goal=(wide?-.62:-1.04)+.74*e;if(shine.value!==goal){shine.value=goal;dirty=true;}}
   if(!dirty)return;dirty=false;slow=now;
   camera.position.set(centre.x,0,centre.d);camera.lookAt(centre.x,-.04,0);renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);
  }
