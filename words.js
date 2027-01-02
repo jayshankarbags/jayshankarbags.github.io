@@ -1,5 +1,7 @@
 // Marathi and Hindi text for the website. The admin page also reads this list.
 const WORDS = {
+"The final rate is in your quotation.": ["पक्का दर कोटेशनमध्ये मिळेल.", "पक्का रेट कोटेशन में मिलेगा।"],
+"Swipe to turn a page. Tap a colour to change the bag.": ["पान बोटाने उलटा. रंगावर दाबून बॅगचा रंग बदला.", "पेज उंगली से पलटें। रंग दबाकर बैग का रंग बदलें।"],
 "Bag catalogue": ["बॅग कॅटलॉग", "बैग कैटलॉग"],
 "Swipe the page or press Next.": ["पान बोटाने उलटा किंवा \"पुढे\" दाबा.", "पेज उंगली से पलटें या \"आगे\" दबाएँ।"],
 "Next": ["पुढे", "आगे"],

@@ -41,43 +41,66 @@ function paper(x,left){ // left: this page lies left of the wire
 const RINGS=14;
 function heading(x,text,b){write(x,t(text),b.l,172,b.r-b.l,{font:SIGN,px:72,lines:1});x.strokeStyle=RED;x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(b.l,206);x.quadraticCurveTo((b.l+b.r)/2,194,b.l+Math.min(430,b.r-b.l),205);x.stroke();}
 const foot=(x,n,b,left)=>write(x,String(n),left?b.l:b.r,H-22,200,{px:34,ink:SOFT,align:left?"left":"right"});
-const PANEL={y:236,h:492};
 
 // ---- the pages
+// The same approximate rates as the automatic quotation (admin: Order cost, Standard rates): size, rate for 500 bags, rate for 1,000 bags.
+// A bag that has its own sizes in the admin Products tab uses those instead.
+const RATES={
+ "u-cut":"8x10 3.6 3.3,9x12 3.9 3.5,10x14 4.2 3.8,10x16 4.7 4.2,12x16 5.5 5,12x18 5.7 5.2,14x18 7.2 6.5,14x19 7.5 6.8,16x20 9.9 9,16x21 10.6 9.7",
+ "loop-handle":"8x10 17.5 16,9x12 18 16.5,10x14 19 17,10x16 20 18,12x16 22 20,12x18 22.5 20.5,14x18 26 23.5,14x19 27 24.5,16x20 32.5 29.5,16x21 34.5 31",
+ box:"8x10 15.5 14,9x12 16.5 15,10x14 17 15.5,10x16 18 16.5,12x16 20 18,12x18 20.5 18.5,14x18 23.5 21.5,14x19 24 22,16x20 29.5 26.5,16x21 31 28",
+ "side-gusset":"8x10 13 12,9x12 13.5 12.5,10x14 14 13,10x16 15 13.5,12x16 16.5 15,12x18 17 15.5,14x18 19.5 17.5,14x19 20 18.5,16x20 24.5 22,16x21 26 23.5",
+ drawstring:"8x10 8.5 8,9x12 9 8,10x14 9.5 8.5,10x16 10 9,12x16 11 10,12x18 11.5 10.5,14x18 13 12,14x19 13.5 12,16x20 16.5 15,16x21 17 15.5"};
+const ratesOf=p=>{const own=SITE.shopSizes(p);return own.length?own:(RATES[p.id]||"").split(",").filter(Boolean).map(r=>{const [size,r500,bulk]=r.split(" ");return {size,r500:+r500,bulk:+bulk};});};
+const FIRST={"d-cut":"Red","u-cut":"Orange","loop-handle":"Blue",box:"Yellow","side-gusset":"Green",drawstring:"Purple"};
+const hexOf=name=>SITE.colours.find(c=>c.name===name)?.hex||"#a61b1b";
+const pale=hex=>{const n=parseInt(hex.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>205;};
+const PANEL={y:236,h:446},DOT={y:742,step:80,r:30};
 function bagPage(p){
- const bagPicture="book-"+p.shape+".webp";
- return {title:p.name,link:"product.html?id="+encodeURIComponent(p.id),button:"Order this bag",shape:p.shape,
+ const first=SITE.colours.some(c=>c.name===FIRST[p.shape])?FIRST[p.shape]:SITE.colours[0].name;
+ return {title:p.name,button:"Order this bag",shape:p.shape,first,colour:first,
+  get link(){return "product.html?id="+encodeURIComponent(p.id)+"&colour="+encodeURIComponent(this.colour);},
   draw(x,b,again,popped){
    heading(x,p.name,b);
-   const g=x.createLinearGradient(0,PANEL.y,0,PANEL.y+PANEL.h),c=TINT[p.shape]||"#a61b1b";g.addColorStop(0,c+"2b");g.addColorStop(.72,c+"55");g.addColorStop(.721,c+"8c");g.addColorStop(1,c+"66");
+   const hex=hexOf(this.colour),c=pale(hex)?"#6f86a8":hex,g=x.createLinearGradient(0,PANEL.y,0,PANEL.y+PANEL.h);g.addColorStop(0,c+"26");g.addColorStop(.72,c+"52");g.addColorStop(.721,c+"8c");g.addColorStop(1,c+"66");
    x.fillStyle="#fffdf5";x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);x.fillStyle=g;x.fillRect(b.l,PANEL.y,b.r-b.l,PANEL.h);
-   if(!popped){const img=picture(bagPicture,again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
-   let y=write(x,t(p.desc),b.l,PANEL.y+PANEL.h+58,b.r-b.l,{lines:4});
-   const sizes=SITE.shopSizes(p),low=Math.min(...sizes.map(s=>s.bulk).filter(Number));
-   write(x,sizes.length&&isFinite(low)?t("From "+SITE.money(low)+" / bag"):t("Ask for rate"),b.l,1092,b.r-b.l,{font:SIGN,px:58,ink:RED,lines:1});
+   if(!popped){const img=picture("book-"+p.shape+".webp",again);if(img)contain(x,img,b.l,PANEL.y+4,b.r-b.l,PANEL.h-8);}
+   // cloth samples: a tap shows the bag in that colour
+   this.hits=[];const pitch=(b.r-b.l)/6;
+   SITE.colours.slice(0,12).forEach((c,i)=>{const cx=b.l+pitch*(i%6+.5),cy=DOT.y+Math.floor(i/6)*DOT.step;
+    x.save();x.shadowColor="rgba(40,30,15,.45)";x.shadowBlur=7;x.shadowOffsetY=3;x.fillStyle=c.hex;x.beginPath();x.roundRect(cx-42,cy-26,84,52,7);x.fill();x.restore();
+    x.strokeStyle=pale(c.hex)?"#8a8f9c":"rgba(255,255,255,.6)";x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.roundRect(cx-36,cy-20,72,40,4);x.stroke();x.setLineDash([]);
+    if(c.name===this.colour){x.strokeStyle=INK;x.lineWidth=5;x.beginPath();x.roundRect(cx-49,cy-33,98,66,12);x.stroke();}
+    this.hits.push({l:cx-pitch/2,r:cx+pitch/2,t:cy-40,b:cy+40,colour:c.name});});
+   write(x,t(p.desc),b.l,908,b.r-b.l,{px:39,lines:3,step:50});
+   const low=Math.min(...ratesOf(p).map(s=>s.bulk).filter(Number));
+   write(x,isFinite(low)?t("From "+SITE.money(low)+" / bag"):t("Ask for rate"),b.l,1122,b.r-b.l-90,{font:SIGN,px:60,ink:RED,lines:1});
   }};
 }
-const TINT={"d-cut":"#a61b1b","u-cut":"#c2410c","loop-handle":"#1c3f94",box:"#d9a400","side-gusset":"#14603a",drawstring:"#5b2a78"};
 function ratePage(p){
- return {title:"Sizes and rates",link:"calculator.html",button:"Calculate your rate",draw(x,b){
-  heading(x,"Sizes and rates",b);write(x,t(p.name),b.l,280,b.r-b.l,{px:42,weight:"600"});
-  const mid=b.l+360;x.fillStyle=INK;x.fillRect(b.l,312,b.r-b.l,66);
-  write(x,t("Size"),b.l+22,358,300,{px:38,weight:"600",ink:"#fff"});write(x,t("1,000 bags"),b.r-22,358,340,{px:38,weight:"600",ink:"#fff",align:"right"});
-  SITE.shopSizes(p).slice(0,9).forEach((s,i)=>{const y=450+i*70;if(i%2===0){x.fillStyle="#1d2b5212";x.fillRect(b.l,y-48,b.r-b.l,70);}write(x,t(SITE.niceSize(s.size)),b.l+22,y,330,{px:42,lines:1});write(x,Number(s.bulk)?t(SITE.money(s.bulk)+" / bag"):t("Ask for rate"),b.r-22,y,330,{px:44,weight:"700",ink:RED,align:"right",lines:1});});
-  write(x,t("Rates are approximate. We confirm the final rate in your quotation."),b.l,1066,b.r-b.l,{px:36,ink:SOFT,lines:2});
+ const rows=ratesOf(p).slice(0,10),two=rows.some(r=>Number(r.r500));
+ return {title:"Sizes and rates",link:"product.html?id="+encodeURIComponent(p.id),button:"Order this bag",sub:true,draw(x,b){
+  heading(x,"Sizes and rates",b);write(x,t(p.name),b.l,272,b.r-b.l,{px:44,weight:"600",lines:1});
+  const hex=hexOf(FIRST[p.shape]),c500=b.r-236,top=300,step=rows.length>8?66:76,money=n=>Number(n)?SITE.money(n):"–";
+  x.fillStyle=pale(hex)||FIRST[p.shape]==="Yellow"?"#8a6500":hex;x.beginPath();x.roundRect(b.l,top,b.r-b.l,70,[10,10,0,0]);x.fill();
+  const head={px:37,weight:"600",ink:"#fff",lines:1};write(x,t("Size"),b.l+22,top+47,250,head);if(two)write(x,t("500 bags"),c500,top+47,210,{...head,align:"right"});write(x,t("1,000 bags"),b.r-20,top+47,210,{...head,align:"right"});
+  rows.forEach((s,i)=>{const y=top+70+i*step,base=y+step*.66;x.fillStyle=i%2?"#fffdf5":"#f1ece0";x.fillRect(b.l,y,b.r-b.l,step);
+   write(x,t(SITE.niceSize(s.size)),b.l+22,base,280,{px:41,lines:1});if(two)write(x,money(s.r500),c500,base,190,{px:42,weight:"600",align:"right",lines:1});write(x,money(s.bulk),b.r-20,base,190,{px:44,weight:"700",ink:RED,align:"right",lines:1});});
+  x.strokeStyle="#1d2b5266";x.lineWidth=2;x.beginPath();x.roundRect(b.l,top,b.r-b.l,70+rows.length*step,10);x.stroke();
+  write(x,t("Approximate rate for one bag. GST and freight extra."),b.l,1080,b.r-b.l-70,{px:33,ink:SOFT,lines:1});
+  write(x,t("The final rate is in your quotation."),b.l,1126,b.r-b.l-70,{px:33,ink:SOFT,lines:1});
  }};
 }
 function pages(){
  const bags=SITE.visible,list=[],grid=(x,items,top,cols,w,h,b,one)=>items.forEach((it,i)=>one(it,b.l+i%cols*((b.r-b.l-w)/(cols-1)),top+Math.floor(i/cols)*h));
- list.push({title:"In this book",link:"products.html",button:"Shop all",rows:[],draw(x,b){
-  heading(x,"In this book",b);this.rows=[];
-  list.slice(1).forEach((p,i)=>{const y=298+i*66;if(y>1130)return;
-   write(x,t(p.title),b.l,y,b.r-b.l-90,{px:42,lines:1});write(x,String(i+2),b.r,y,80,{px:42,weight:"700",ink:RED,align:"right"});
+ list.push({title:"In this book",link:"products.html",button:"Shop all",hits:[],draw(x,b){
+  heading(x,"In this book",b);this.hits=[];
+  list.map((p,n)=>[p,n]).filter(([p,n])=>n&&!p.sub).forEach(([p,n],i)=>{const y=302+i*72;if(y>1130)return;
+   write(x,t(p.title),b.l,y,b.r-b.l-90,{px:42,lines:1});write(x,String(n+1),b.r,y,80,{px:42,weight:"700",ink:RED,align:"right"});
    x.strokeStyle="#9fb0c8";x.lineWidth=2;x.setLineDash([3,9]);x.beginPath();x.moveTo(b.l,y+14);x.lineTo(b.r,y+14);x.stroke();x.setLineDash([]);
-   this.rows.push([y-46,y+20,i+1]);});
+   this.hits.push({l:0,r:W,t:y-50,b:y+22,page:n});});
  }});
- bags.forEach(p=>list.push(bagPage(p)));
- bags.filter(p=>SITE.shopSizes(p).length).forEach(p=>list.push(ratePage(p)));
+ bags.forEach(p=>{list.push(bagPage(p));if(ratesOf(p).length)list.push(ratePage(p));}); // in the open book: the bag on the left, its rates on the right
  list.push({title:"Colours",link:"index.html#colours",button:"See all colours",draw(x,b,again){
   heading(x,"Colours",b);
   grid(x,SITE.colours.slice(0,12),240,3,222,226,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=3",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
@@ -114,6 +137,11 @@ function coverFace(x,again){
  const mid=(78+W-38)/2,img=picture("logo-gold.webp",again);if(img)contain(x,img,130,150,W-210,600);
  write(x,t("Bag catalogue"),mid,912,W-180,{font:SIGN,px:92,ink:"#ecc983",align:"center",lines:1});
  write(x,SITE.shop.phone,mid,1016,W-180,{px:50,weight:"600",ink:"#fff",align:"center"});write(x,t(SITE.shop.short),mid,1080,W-180,{px:38,ink:"#d8d2c5",align:"center",lines:1});
+}
+function foil(from,to){ // the gold parts of the cover shine like hot foil
+ const x=to.getContext("2d",{willReadFrequently:true});x.drawImage(from,0,0,to.width,to.height);const d=x.getImageData(0,0,to.width,to.height),p=d.data;
+ for(let i=0;i<p.length;i+=4){const gold=Math.max(0,Math.min(1,(p[i]-p[i+2]-25)/60));p[i]=0;p[i+1]=170-gold*95;p[i+2]=gold*165;}
+ x.putImageData(d,0,0);
 }
 function endPaper(x){x.fillStyle="#10295c";x.fillRect(0,0,W,H);x.strokeStyle="#ffffff26";x.lineWidth=4;x.lineJoin="round";for(let r=0;r<11;r++)for(let c=0;c<8;c++){const l=30+c*118+(r%2?59:0),y=50+r*108;x.strokeRect(l,y,46,48);x.beginPath();x.arc(l+23,y,13,Math.PI,0);x.stroke();}}
 function face(pageAt,left,again,popped){
@@ -153,7 +181,7 @@ async function start(){
  function sheet(i){
   const s={i,a:0,front:i===0?"cover":wide?(i-1)*2:i-1,back:i===0?"end":wide?(i-1)*2+1:null,tween:null,maps:{}};
   if(i===0){
-   s.pivot=new THREE.Group();book.add(s.pivot);const edge=plain("#1b1b1d");s.fm=new THREE.MeshStandardMaterial({roughness:.62,envMapIntensity:.7});s.bm=plain("#fff");
+   s.pivot=new THREE.Group();book.add(s.pivot);const edge=plain("#1b1b1d");s.fm=new THREE.MeshStandardMaterial({roughness:1,metalness:1,envMapIntensity:1.5});s.bm=plain("#fff");
    add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),[edge,edge,edge,edge,s.fm,s.bm],GAP+(PW+.06)/2,0,0,s.pivot);s.parts=[s.pivot];
   }else{
    const g=new THREE.PlaneGeometry(1,1,NX,NY),g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute("position",g.attributes.position);g2.setAttribute("normal",g.attributes.normal);
@@ -161,7 +189,15 @@ async function start(){
    s.fm=plain("#fff");s.bm=plain("#fff");s.bm.side=THREE.BackSide;s.fm.shadowSide=THREE.DoubleSide;
    const A=add(g,s.fm),B=add(g2,s.bm);B.castShadow=false;A.frustumCulled=B.frustumCulled=false;s.g=g;s.parts=[A,B];
   }
+  // coloured tabs on the edge of the bag pages, as in a real index book
+  const mark=[s.front,s.back].find(n=>typeof n==="number"&&PAGES[n]?.shape);
+  if(mark!==undefined){const n=PAGES.slice(0,mark).filter(p=>p.shape).length,g=new THREE.PlaneGeometry(.27,.52);s.tab=new THREE.Group();s.tab.page=mark;s.row=(.42+n*.6)/PH;
+   for(const turnBack of [0,Math.PI]){const m=new THREE.MeshStandardMaterial({map:texture(tabFace(PAGES[mark],turnBack?36:72)),roughness:.5,envMapIntensity:.5,alphaTest:.5}),o=add(g,m,0,0,0,s.tab);o.rotation.y=turnBack;o.castShadow=!turnBack;}book.add(s.tab);}
   return s;
+ }
+ function tabFace(p,middle){
+  const c=document.createElement("canvas");c.width=108;c.height=208;const x=c.getContext("2d"),hex=hexOf(FIRST[p.shape]);x.fillStyle=hex;x.beginPath();x.roundRect(0,0,108,208,[22,22,22,22]);x.fill();
+  x.translate(middle,104);x.rotate(Math.PI/2);write(x,t(p.title).replace(/ (bags?|बॅग|बैग)$/i,""),0,0,186,{px:38,weight:"700",ink:FIRST[p.shape]==="Yellow"?"#2a1c00":"#fff",align:"center",lines:1});return c;
  }
  const high=(s)=>{const n=sheets.length;return [(n-s.i)*THICK,(s.i+1)*THICK];};
  function pose(s){
@@ -173,13 +209,17 @@ async function start(){
    let x=Math.cos(a)*GAP,d=Math.sin(a)*GAP;
    for(let c=0;c<=NX;c++){p.setXYZ(r*(NX+1)+c,x,PH/2-r/NY*PH,z+Math.max(0,d));const f=a+Math.sin(a)*1.15*((c+.5)/NX-.5);x+=Math.cos(f)*step;d+=Math.sin(f)*step;}
   }
+  if(s.tab){const a=Math.max(0,Math.min(Math.PI,s.a+lift*.24*(s.row-.5)));let x=Math.cos(a)*GAP,d=Math.sin(a)*GAP,f=a;
+   for(let c=0;c<=NX;c++){f=a+Math.sin(a)*1.15*((Math.min(c,NX-1)+.5)/NX-.5);if(c<NX){x+=Math.cos(f)*step;d+=Math.sin(f)*step;}}
+   s.tab.position.set(x+Math.cos(f)*.045,PH/2-s.row*PH,z+Math.max(0,d)+Math.sin(f)*.045+(s.a>Math.PI/2?-.004:-.004));s.tab.rotation.y=-f;}
   p.needsUpdate=true;s.g.computeVertexNormals();s.g.attributes.normal.needsUpdate=true;
  }
  function dress(s,side){ // gives a sheet its drawn page
   if(s.maps[side])return;const at=s[side],left=side==="back",m=side==="front"?s.fm:s.bm;
   if(at===null||(typeof at==="number"&&at>=PAGES.length)){m.map=blankMap(left);m.needsUpdate=true;s.maps[side]={blank:true};return;}
+  if(at==="cover"){const f=document.createElement("canvas");f.width=W/2;f.height=H/2;s.foil=f;s.fm.roughnessMap=s.fm.metalnessMap=new THREE.CanvasTexture(f);}
   const c=document.createElement("canvas");c.width=W;c.height=H;const map=texture(c),rec=s.maps[side]={c,map,popped:false};
-  rec.paint=()=>{paint(c,at,left,rec.paint,rec.popped);map.needsUpdate=true;dirty=true;};
+  rec.paint=()=>{paint(c,at,left,rec.paint,rec.popped);if(at==="cover"){foil(c,s.foil);s.fm.metalnessMap.needsUpdate=true;}map.needsUpdate=true;dirty=true;};
   rec.paint();m.map=map;m.needsUpdate=true;
  }
  function undress(s,side){const r=s.maps[side];if(!r)return;delete s.maps[side];if(r.map){r.map.dispose();r.c.width=1;}const m=side==="front"?s.fm:s.bm;m.map=s.i?blankMap(side==="back"):null;m.needsUpdate=true;}
@@ -193,10 +233,13 @@ async function start(){
   blocks.left.visible=gone>0;blocks.left.scale.z=Math.max(.001,gone*THICK);blocks.left.position.z=THICK*1.6+gone*THICK/2;
  }
  function build(at=sheets.length?reading():-1){
-  sheets.forEach(s=>{undress(s,"front");undress(s,"back");s.parts.forEach(o=>o.removeFromParent());});dropBags();
+  sheets.forEach(s=>{undress(s,"front");undress(s,"back");s.parts.forEach(o=>o.removeFromParent());if(s.tab){s.tab.removeFromParent();s.tab.children.forEach(o=>o.material.map.dispose());}});dropBags();
   const n=1+(wide?Math.ceil(PAGES.length/2):PAGES.length);sheets=Array.from({length:n},(_,i)=>null);for(let i=0;i<n;i++)sheets[i]=sheet(i);
   last=wide?(PAGES.length%2?n-1:n):n-1;
   if(!blocks.right){const g=new THREE.BoxGeometry(PW,PH,1),m=plain("#efe8d6");blocks.right=add(g,m,GAP+PW/2);blocks.left=add(g,m,-GAP-PW/2);board=add(new THREE.BoxGeometry(PW+.06,PH+.12,.05),plain("#1b1b1d"),GAP+(PW+.06)/2,0,-.05);
+   // a satin ribbon to mark the page
+   const rg=new THREE.PlaneGeometry(.17,.62,2,10),rp=rg.attributes.position;for(let i=0;i<rp.count;i++){const v=.31-rp.getY(i);rp.setZ(i,.1-.13*Math.min(1,v/.42)+.02*Math.sin(v*9));if(v>.61&&Math.abs(rp.getX(i))<.01)rp.setY(i,-.22);rp.setX(i,rp.getX(i)+.05*v*v);}rg.computeVertexNormals();
+   const ribbon=add(rg,new THREE.MeshStandardMaterial({color:"#7d0a14",roughness:.42,envMapIntensity:.6,side:THREE.DoubleSide}),GAP+PW*.7,-PH/2-.2);ribbon.castShadow=true;
    const wire=new THREE.TorusGeometry(.17,.017,10,28),steel=new THREE.MeshStandardMaterial({color:"#dfe4e8",metalness:.85,roughness:.28,envMapIntensity:1.5});rings=new THREE.InstancedMesh(wire,steel,RINGS*2);rings.castShadow=true;const q=new THREE.Matrix4().makeRotationX(Math.PI/2);for(let i=0;i<RINGS*2;i++){const d=i%2?.03:-.03;q.setPosition(0,PH/2-(Math.floor(i/2)+.5)*PH/RINGS+d,0);rings.setMatrixAt(i,q);}book.add(rings);}
   rings.position.z=n*THICK*.5+.02;
   turned=where(at);sheets.forEach(s=>{s.a=s.i<turned?Math.PI:0;pose(s);});stock();settle();
@@ -208,8 +251,8 @@ async function start(){
  function dropBags(){while(bags.length){const b=bags.pop();disposeBag(b.group);b.group.removeFromParent();if(b.rec.map&&b.rec.popped){b.rec.popped=false;if(b.rec.c.width>1)b.rec.paint();}}}
  function raise(at,rec,left,z){
   const p=PAGES[at];if(!p?.shape||!rec?.map)return;
-  const group=new THREE.Group(),colour={"loop-handle":"#1c3f94",box:"#f2c417"}[p.shape]||TINT[p.shape],bag=makeBag(THREE,p.shape,SITE.hex?colour:colour,{shop:true,res:768}),tall=bag.userData.top-bag.userData.floor,k=1.3/tall;
-  bag.position.y-=(bag.userData.top+bag.userData.floor)/2;group.add(bag);group.position.set((left?-1:1)*(GAP+PW*(left?(W-(44+W-140)/2)/W:(140+W-44)/2/W)),PH/2-(PANEL.y+PANEL.h*.5)/H*PH-.13,z+.42);
+  const group=new THREE.Group(),bag=makeBag(THREE,p.shape,hexOf(p.colour),{shop:true,res:768}),tall=bag.userData.top-bag.userData.floor,k=1.24/tall;
+  bag.position.y-=(bag.userData.top+bag.userData.floor)/2;group.add(bag);group.position.set((left?-1:1)*(GAP+PW*(left?(W-(44+W-140)/2)/W:(140+W-44)/2/W)),PH/2-(PANEL.y+PANEL.h*.5)/H*PH-.12,z+.42);
   group.scale.setScalar(.001);book.add(group);bags.push({group,rec,k,z,born:performance.now()});
   rec.popped=true;rec.paint();
  }
@@ -225,7 +268,7 @@ async function start(){
  function turn(s,to,wait=0,time=900){s.tween={from:s.a,to,start:performance.now()+wait,time:calm?1:time*(.35+.65*Math.abs(to-s.a)/Math.PI)};}
  function go(n){
   n=Math.max(0,Math.min(last,n));if(n===turned&&!sheets.some(s=>s.held))return;
-  dropBags();const from=turned;turned=n;let i=0;
+  dropBags();const from=turned;turned=n;let i=0;PAGES.forEach(p=>{if(p.shape&&p.colour!==p.first)p.colour=p.first;});
   const order=n>from?sheets.slice(from,n):sheets.slice(n,from).reverse();order.forEach(s=>turn(s,n>from?Math.PI:0,i++*90,order.length>2?620:900));
   stock();label();dirty=true;
  }
@@ -233,15 +276,15 @@ async function start(){
   const r=turned===0?-1:wide&&turned>0?Math.min(PAGES.length-1,(turned-1)*2):turned-1,p=PAGES[r],two=wide&&turned>1?PAGES[(turned-1)*2-1]:null,name=two&&(!p||two.shape&&!p.shape)?two:p||two;
   const first=!p&&!two;$("book-title").textContent=first?"Bag catalogue":name.title;$("book-count").textContent=first?"":(two&&p&&r!==PAGES.indexOf(two)?PAGES.indexOf(two)+1+"–":"")+((p?r:PAGES.indexOf(two))+1)+" / "+PAGES.length;
   const a=$("book-link");a.textContent=first?"Open the book":name.button;a.href=first?"#book":name.link;if(name?.whatsapp){a.target="_blank";a.rel="noopener";}else a.removeAttribute("target");
-  $("book-prev").disabled=turned===0;$("book-next").disabled=turned===last;$("book-jump").value=String(first?-1:PAGES.indexOf(name));
+  $("book-prev").disabled=turned===0;$("book-next").disabled=turned===last;$("book-jump").value=String(first?-1:PAGES.indexOf(name)-(name.sub?1:0));
   el.setAttribute("aria-label",first?t("Bag catalogue"):[two,p].filter(Boolean).map(q=>t(q.title)).join(", "));
  }
- function jumps(){$("book-jump").replaceChildren(...[["-1","Cover"],...PAGES.map((p,i)=>[String(i),p.title])].map(([value,text])=>Object.assign(document.createElement("option"),{value,textContent:text})));}
+ function jumps(){$("book-jump").replaceChildren(...[["-1","Cover"],...PAGES.map((p,i)=>[String(i),p.title]).filter((_,i)=>!PAGES[i].sub)].map(([value,text])=>Object.assign(document.createElement("option"),{value,textContent:text})));}
 
  // ---- camera: the open page (phone) or the open book (wide) fills the picture
  function frame(){
-  const closed=turned===0,half=wide?(closed?2.3:3.42):1.72,tall=wide?2.3:2.24,tan=Math.tan(camera.fov*Math.PI/360);
-  return {x:wide?(closed?GAP+PW/2:0):GAP+PW/2-.08,d:Math.max(tall/tan,half/(tan*camera.aspect))+.35};
+  const closed=turned===0,half=wide?(closed?2.3:3.5):1.84,tall=wide?2.36:2.3,tan=Math.tan(camera.fov*Math.PI/360);
+  return {x:wide?(closed?GAP+PW/2:0):GAP+PW/2,d:Math.max(tall/tan,half/(tan*camera.aspect))+.35};
  }
  function tick(now){
   requestAnimationFrame(tick);if(!seen||document.hidden||now-before<14)return;const gap=now-before,dt=Math.min(60,gap);before=now;
@@ -284,8 +327,15 @@ async function start(){
   if(e.type!=="pointerup"||Math.abs(e.clientX-g.x)>9||Math.abs(e.clientY-g.y)>9)return;
   // a tap: a line of the contents page opens that page, otherwise right goes on and left goes back
   const r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;ray.setFromCamera(new THREE.Vector2(px*2-1,1-py*2),camera);
-  const s=sheets[turned],hit=s?.g&&ray.intersectObject(s.parts[0])[0],row=hit&&PAGES[s.front]?.rows?.find(([a,b])=>(1-hit.uv.y)*H>=a&&(1-hit.uv.y)*H<=b);
-  if(row)go(where(row[2]));else go(turned+(px>(wide?.5:.3)?1:-1));
+  // the tabs are narrow, so a tap just beside one also counts
+  let tab;const tabs=sheets.filter(s=>s.tab).map(s=>s.tab),near=14/r.width;for(const d of [0,-near,near]){ray.setFromCamera(new THREE.Vector2((px+d)*2-1,1-py*2),camera);tab=tab||ray.intersectObjects(tabs)[0];}ray.setFromCamera(new THREE.Vector2(px*2-1,1-py*2),camera);
+  if(tab){go(where(tab.object.parent.page));return;}
+  for(const [s,part,side] of [[sheets[turned],0,"front"],[wide&&sheets[turned-1],1,"back"]]){
+   const hit=s?.g&&ray.intersectObject(s.parts[part])[0];if(!hit)continue;
+   const p=PAGES[s[side]],x=hit.uv.x*W,y=(1-hit.uv.y)*H,spot=p?.hits?.find(h=>x>=h.l&&x<h.r&&y>=h.t&&y<h.b);if(!spot)continue;
+   if(spot.colour){p.colour=spot.colour;settle();}else go(where(spot.page));return;
+  }
+  go(turned+(px>(wide?.5:.3)?1:-1));
  };
  el.addEventListener("pointerup",release);el.addEventListener("pointercancel",release);
  el.addEventListener("keydown",e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();mine=true;go(turned+d);}});
