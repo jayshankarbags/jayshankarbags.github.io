@@ -17,7 +17,6 @@ const SITE_DEFAULTS = {
         { size: "16x20", gsm: "50–60", one: 11, bulk: 8.3, shop: false },
         { size: "16x21", gsm: "50–60", one: 12, bulk: 8.9, shop: true }
       ] },
-    { id: "u-cut", name: "U-Cut Bags", shape: "u-cut", biz: ["grocery", "sweets", "food"], desc: "Practical non-woven bags with a U-shaped handle opening. Share your intended use so we can discuss a suitable specification.", uses: "Grocery, vegetable, sweet and everyday shopping.", sizes: [] },
     { id: "loop-handle", name: "Loop Handle Bags", shape: "loop-handle", biz: ["textile", "events"], desc: "Non-woven bags with loop-style handles for a neat carry-bag finish. Custom logo and business text printing can be discussed.", uses: "Showrooms, boutiques, events and promotions.", sizes: [] },
     { id: "box", name: "Box Bags", shape: "box", biz: ["sweets", "events", "food"], desc: "Gusseted non-woven bags with a box-like shape that can provide extra room for products.", uses: "Boutiques, sweets, gifts and retail packaging.", sizes: [] },
     { id: "side-gusset", name: "Side Gusset Bags", shape: "side-gusset", biz: ["grocery", "food", "textile"], desc: "Non-woven bags with folded side panels to create extra space for wider or bulkier items.", uses: "Bulkier products and retail packaging.", sizes: [] },
@@ -42,7 +41,7 @@ const SITE_DEFAULTS = {
   work: [["new-look", "Men's wear shop"], ["sd-mobile", "Mobile shop"], ["pakiza", "Footwear shop"], ["arman", "Tailoring shop"], ["dee-aar", "Garment shop"]].map(([file, caption]) => ({ photo: "work-" + file + ".webp", caption })),
   styles: [["suvidha", "Food & restaurant businesses"], ["wedding", "Weddings & special events"], ["yellow-box", "Yellow box bag, black border"], ["floral", "Full-colour flower design"], ["silver", "Black bag, silver print"], ["white-box", "White box bag, black border"], ["pattern", "All-over pattern design"], ["name-repeat", "Shop name repeated all over"]].map(([design, caption]) => ({ design, caption })),
   faq: [
-    { q: "Which bag styles can I enquire about?", a: "D-Cut, U-Cut, Loop Handle, Box, Side Gusset and Drawstring styles are listed in our collection." },
+    { q: "Which bag styles can I enquire about?", a: "D-Cut, Loop Handle, Box, Side Gusset and Drawstring styles are listed in our collection." },
     { q: "Can you print my shop name and logo?", a: "Yes. Share your logo and the exact text you want printed so the artwork can be discussed." },
     { q: "How do I get the final price?", a: "Share bag style, size, GSM if known, colour and quantity. The final quotation is confirmed after reviewing your requirements." },
     { q: "Can I see the design before production?", a: "Yes. Review and approve the artwork and quotation before production is started." }

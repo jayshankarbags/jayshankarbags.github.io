@@ -89,7 +89,7 @@ const WORDS = {
 "✦ Custom logo printing": ["✦ तुमचा लोगो छापतो", "✦ आपका लोगो छापते हैं"],
 "Your shop name & brand identity": ["दुकानाचे नाव आणि ओळख", "दुकान का नाम और पहचान"],
 "Multiple bag styles": ["अनेक प्रकारच्या बॅग", "कई तरह के बैग"],
-"D-Cut, U-Cut, Loop, Box & more": ["D-Cut, U-Cut, लूप, बॉक्स आणि इतर", "D-Cut, U-Cut, लूप, बॉक्स और अन्य"],
+"D-Cut, Loop, Box & more": ["D-Cut, लूप, बॉक्स आणि इतर", "D-Cut, लूप, बॉक्स और अन्य"],
 "Bulk order enquiries": ["मोठ्या ऑर्डर", "बड़े ऑर्डर"],
 "Share quantity for a quotation": ["दरासाठी नग सांगा", "रेट के लिए संख्या बताएं"],
 "Design approval": ["डिझाइनला तुमची मंजुरी", "डिज़ाइन पर आपकी मंज़ूरी"],
@@ -101,7 +101,7 @@ const WORDS = {
 "Quick answers": ["झटपट उत्तरे", "झटपट जवाब"],
 "Frequently asked questions": ["नेहमी विचारले जाणारे प्रश्न", "अक्सर पूछे जाने वाले सवाल"],
 "Which bag styles can I enquire about?": ["कोणत्या प्रकारच्या बॅग मिळतात?", "किस तरह के बैग मिलते हैं?"],
-"D-Cut, U-Cut, Loop Handle, Box, Side Gusset and Drawstring styles are listed in our collection.": ["D-Cut, U-Cut, लूप हँडल, बॉक्स, साइड गसेट आणि ड्रॉस्ट्रिंग बॅग मिळतात.", "D-Cut, U-Cut, लूप हैंडल, बॉक्स, साइड गसेट और ड्रॉस्ट्रिंग बैग मिलते हैं."],
+"D-Cut, Loop Handle, Box, Side Gusset and Drawstring styles are listed in our collection.": ["D-Cut, लूप हँडल, बॉक्स, साइड गसेट आणि ड्रॉस्ट्रिंग बॅग मिळतात.", "D-Cut, लूप हैंडल, बॉक्स, साइड गसेट और ड्रॉस्ट्रिंग बैग मिलते हैं."],
 "Can you print my shop name and logo?": ["माझ्या दुकानाचे नाव आणि लोगो छापाल का?", "क्या मेरी दुकान का नाम और लोगो छापेंगे?"],
 "Yes. Share your logo and the exact text you want printed so the artwork can be discussed.": ["हो. तुमचा लोगो आणि छापायचा अचूक मजकूर पाठवा, मग डिझाइन ठरवू.", "हाँ. अपना लोगो और छापने का सही टेक्स्ट भेजें, फिर डिज़ाइन तय करेंगे."],
 "How do I get the final price?": ["अंतिम दर कसा कळेल?", "अंतिम रेट कैसे मिलेगा?"],
@@ -151,7 +151,6 @@ const WORDS = {
 "Open full 3D viewer →": ["मोठी 3D बॅग पाहा →", "बड़ा 3D बैग देखें →"],
 "Our work: Suvidha Restaurant": ["आमचे काम: सुविधा रेस्टॉरंट", "हमारा काम: सुविधा रेस्टोरेंट"],
 "D-Cut": ["D-Cut बॅग", "D-Cut बैग"],
-"U-Cut": ["U-Cut बॅग", "U-Cut बैग"],
 "D-Cut W-Fold": ["D-Cut W-फोल्ड बॅग", "D-Cut W-फोल्ड बैग"],
 "Box": ["बॉक्स बॅग", "बॉक्स बैग"],
 "Box Bag": ["बॉक्स बॅग", "बॉक्स बैग"],
@@ -454,9 +453,9 @@ const WORDS = {
 "WhatsApp वर चौकशी करा",
 "WhatsApp पर पूछें"
 ],
-"D-Cut · U-Cut · Loop Handle · Box Bags": [
-"D-Cut · U-Cut · लूप हँडल · बॉक्स बॅग",
-"D-Cut · U-Cut · लूप हैंडल · बॉक्स बैग"
+"D-Cut · Loop Handle · Box Bags": [
+"D-Cut · लूप हँडल · बॉक्स बॅग",
+"D-Cut · लूप हैंडल · बॉक्स बैग"
 ],
 "Browse our collection": [
 "आमचे कलेक्शन पाहा",
@@ -541,10 +540,6 @@ const WORDS = {
 "Add to cart": [
 "कार्टमध्ये टाका",
 "कार्ट में डालें"
-],
-"U-Cut Bags": [
-"U-Cut बॅग",
-"U-Cut बैग"
 ],
 "Vest-style bags. Handy for grocery, vegetable and sweet shops.": [
 "बनियान आकाराच्या बॅग. किराणा, भाजी आणि मिठाई दुकानांसाठी.",
@@ -653,9 +648,9 @@ const WORDS = {
 "बॅगचे प्रकार",
 "बैग के प्रकार"
 ],
-"D-Cut, U-Cut, Loop Handle, Box Bags": [
-"D-Cut, U-Cut, लूप हँडल, बॉक्स बॅग",
-"D-Cut, U-Cut, लूप हैंडल, बॉक्स बैग"
+"D-Cut, Loop Handle, Box Bags": [
+"D-Cut, लूप हँडल, बॉक्स बॅग",
+"D-Cut, लूप हैंडल, बॉक्स बैग"
 ],
 "Bag size": [
 "बॅग साइज",

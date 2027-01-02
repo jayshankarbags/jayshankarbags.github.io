@@ -2,7 +2,7 @@
 // The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
 // Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
 
 const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units
@@ -46,13 +46,12 @@ const foot=(x,n,b,left)=>write(x,String(n),left?b.l:b.r,H-22,200,{px:34,ink:SOFT
 // The same approximate rates as the automatic quotation (admin: Order cost, Standard rates): size, rate for 500 bags, rate for 1,000 bags.
 // A bag that has its own sizes in the admin Products tab uses those instead.
 const RATES={
- "u-cut":"8x10 3.6 3.3,9x12 3.9 3.5,10x14 4.2 3.8,10x16 4.7 4.2,12x16 5.5 5,12x18 5.7 5.2,14x18 7.2 6.5,14x19 7.5 6.8,16x20 9.9 9,16x21 10.6 9.7",
  "loop-handle":"8x10 17.5 16,9x12 18 16.5,10x14 19 17,10x16 20 18,12x16 22 20,12x18 22.5 20.5,14x18 26 23.5,14x19 27 24.5,16x20 32.5 29.5,16x21 34.5 31",
  box:"8x10 15.5 14,9x12 16.5 15,10x14 17 15.5,10x16 18 16.5,12x16 20 18,12x18 20.5 18.5,14x18 23.5 21.5,14x19 24 22,16x20 29.5 26.5,16x21 31 28",
  "side-gusset":"8x10 13 12,9x12 13.5 12.5,10x14 14 13,10x16 15 13.5,12x16 16.5 15,12x18 17 15.5,14x18 19.5 17.5,14x19 20 18.5,16x20 24.5 22,16x21 26 23.5",
  drawstring:"8x10 8.5 8,9x12 9 8,10x14 9.5 8.5,10x16 10 9,12x16 11 10,12x18 11.5 10.5,14x18 13 12,14x19 13.5 12,16x20 16.5 15,16x21 17 15.5"};
 const ratesOf=p=>{const own=SITE.shopSizes(p);return own.length?own:(RATES[p.id]||"").split(",").filter(Boolean).map(r=>{const [size,r500,bulk]=r.split(" ");return {size,r500:+r500,bulk:+bulk};});};
-const FIRST={"d-cut":"Red","u-cut":"Orange","loop-handle":"Blue",box:"Yellow","side-gusset":"Green",drawstring:"Purple"};
+const FIRST={"d-cut":"Red","loop-handle":"Blue",box:"Yellow","side-gusset":"Green",drawstring:"Purple"};
 const hexOf=name=>SITE.colours.find(c=>c.name===name)?.hex||"#a61b1b";
 const pale=hex=>{const n=parseInt(hex.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>205;};
 const PANEL={y:236,h:446},DOT={y:742,step:80,r:30};
@@ -103,7 +102,7 @@ function pages(){
  bags.forEach(p=>{list.push(bagPage(p));if(ratesOf(p).length)list.push(ratePage(p));}); // in the open book: the bag on the left, its rates on the right
  list.push({title:"Colours",link:"index.html#colours",button:"See all colours",draw(x,b,again){
   heading(x,"Colours",b);
-  grid(x,SITE.colours.slice(0,12),240,3,222,226,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=3",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
+  grid(x,SITE.colours.slice(0,12),240,3,222,226,b,(c,l,top)=>{x.fillStyle=c.hex+"3d";x.fillRect(l,top,222,208);const img=picture("colour-"+c.name.toLowerCase().replace(/ /g,"-")+".webp?v=4",again);if(img)contain(x,img,l,top+2,222,158);else{x.fillStyle=c.hex;x.fillRect(l+66,top+30,90,110);}write(x,t(c.name),l+111,top+194,214,{px:32,weight:"600",align:"center",lines:1});});
  }});
  const ready=SITE.styles.map(s=>{const d=SITE_DESIGNS[s.design];return d&&{caption:s.caption,src:d.look?"book-look-"+d.look+".webp":d.src};}).filter(s=>s?.src).slice(0,6);
  if(ready.length)list.push({title:"Ready designs",link:"product.html?id=d-cut#customizer",button:"Design your bag",draw(x,b,again){

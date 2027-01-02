@@ -1,19 +1,19 @@
 // The top of the home page: 3D bags hang on a steel rail that runs away from the visitor. The next bag comes in from the right,
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
 import {shop} from "./rail-shop.js?v=1";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 // the first colour hangs on the rail, the others are shown beside it
-const COLOURS={"d-cut":["Red","Blue","Green","Yellow"],"loop-handle":["Blue","Pink","Maroon","Black"],box:["Yellow","Red","Purple","Milky White"],"u-cut":["Orange","Green","Blue","Pink"],"side-gusset":["Green","Maroon","Yellow","Brown"],drawstring:["Purple","Black","Orange","Red"]};
-const ORDER=["d-cut","loop-handle","box","u-cut","side-gusset","drawstring"];
+const COLOURS={"d-cut":["Red","Blue","Green","Yellow"],"loop-handle":["Blue","Pink","Maroon","Black"],box:["Yellow","Red","Purple","Milky White"],"side-gusset":["Green","Maroon","Yellow","Brown"],drawstring:["Purple","Black","Orange","Red"]};
+const ORDER=["d-cut","loop-handle","box","side-gusset","drawstring"];
 const link=(p,colour)=>"product.html?id="+encodeURIComponent(p.id)+"&colour="+encodeURIComponent(colour);
 const say=text=>{try{return translate(text);}catch(e){return text;}};
 let looks=[],now=-1;
 function list(){
  const bags=SITE.visible.filter(p=>COLOURS[p.shape]).sort((a,b)=>ORDER.indexOf(a.shape)-ORDER.indexOf(b.shape)),has=c=>SITE.colours.some(x=>x.name===c);
- looks=[];for(let turn=0;bags.length&&looks.length<6;turn++)for(const p of bags){const all=COLOURS[p.shape],c=all[turn%all.length];looks.push({p,colour:c,hex:SITE.colours.find(x=>x.name===c)?.hex||"#a61b1b",side:all.filter(x=>x!==c&&has(x)).slice(0,3)});}
+ looks=[];for(let turn=0;bags.length&&looks.length<6;turn++)for(let k=0;k<bags.length&&looks.length<6;k++){const p=bags[(k+turn)%bags.length],all=COLOURS[p.shape],c=all[turn%all.length];looks.push({p,colour:c,hex:SITE.colours.find(x=>x.name===c)?.hex||"#a61b1b",side:all.filter(x=>x!==c&&has(x)).slice(0,3)});}
 }
 // ---- name of the bag and its other colours
 function show(i){

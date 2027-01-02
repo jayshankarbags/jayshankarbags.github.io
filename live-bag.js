@@ -1,8 +1,8 @@
 // The stage at the top of the home page: type a shop name and it is printed on a 3D bag at once.
 // The same name, colour and design open on the product page through the "Use this design" button.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=21";
-import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=6";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
+import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=7";
 await fontsReady;
 
 const $=id=>document.getElementById(id),box=$("live");

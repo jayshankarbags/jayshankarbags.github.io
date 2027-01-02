@@ -3,7 +3,7 @@
 (function () {
   const { api, esc } = window.JSBP_ADMIN, $ = id => document.getElementById(id);
   const copy = v => JSON.parse(JSON.stringify(v));
-  const SHAPES = { "d-cut": "D-Cut", "u-cut": "U-Cut", "loop-handle": "Loop handle", box: "Box", "side-gusset": "Side gusset", drawstring: "Drawstring" };
+  const SHAPES = { "d-cut": "D-Cut", "loop-handle": "Loop handle", box: "Box", "side-gusset": "Side gusset", drawstring: "Drawstring" };
   const PAGES = { "products.html": "Shop", "products.html?biz=textile": "Shop: Cloth & garment", "products.html?biz=sweets": "Shop: Sweets & bakery", "products.html?biz=grocery": "Shop: Grocery", "products.html?biz=medical": "Shop: Medical", "products.html?biz=food": "Shop: Hotel & restaurant", "products.html?biz=events": "Shop: Wedding & events", "catalogue.html": "Catalogue", "calculator.html": "Rate calculator", "product.html?id=d-cut#customizer": "Design your bag", "contact.html": "Contact" };
   const designs = Object.fromEntries(Object.entries(SITE_DESIGNS).map(([k, d]) => [k, d.name]));
   // [field, label, type, extra]

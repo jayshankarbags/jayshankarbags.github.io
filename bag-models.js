@@ -1,7 +1,6 @@
-// Shared 3D models for all six bag styles (used by the gallery and the studio).
+// Shared 3D models for all bag styles (used by the gallery and the studio).
 export const BAG_TYPES=[
  {id:"d-cut",name:"D-Cut",colour:"#b91c1c"},
- {id:"u-cut",name:"U-Cut",colour:"#15803d"},
  {id:"loop",name:"Loop Handle",colour:"#1d4ed8"},
  {id:"box",name:"Box",colour:"#c6a45b"},
  {id:"side-gusset",name:"Side Gusset",colour:"#8b5a2b"},
@@ -17,7 +16,7 @@ const SOFT={"d-cut-w":[.15,.03,.05],"d-cut":[.27,.045,.07],"u-cut":[.2,.035,.05]
 const FOLDS=[[.03,.03,.36,.27,.036,.03],[.97,.04,.66,.3,.034,.032],[.34,.88,.1,.5,.026,.034],[.66,.88,.92,.52,-.024,.03],[.12,.3,.5,.4,-.018,.028],[.52,.17,.93,.27,.02,.026],[.3,.05,.46,.3,.022,.03],[.72,.03,.6,.24,-.02,.028],[.06,.68,.3,.62,.016,.024],[.95,.72,.68,.66,.018,.026]];
 
 // OUR SAMPLE PRINT. Change the shop details printed on every example bag here.
-const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  U-CUT  •  LOOP  •  BOX",address:globalThis.SITE?.shop.short||"Bolhegaon, Nagapur",phone:globalThis.SITE?.phone()||"80100 96795"};
+const SHOP={name:"जय शंकर",line:"BAG PRINTING",types:"D-CUT  •  LOOP  •  BOX",address:globalThis.SITE?.shop.short||"Bolhegaon, Nagapur",phone:globalThis.SITE?.phone()||"80100 96795"};
 // Sample names only. A customer's own names are printed on the real order.
 const WEDDING={top:"॥ श्री गणेशाय नमः ॥",title:"शुभ विवाह",names:["राहुल","प्रिया"],foot:"आपले सहर्ष स्वागत आहे"};
 // Free Google Fonts in the style of painted shop boards
@@ -148,7 +147,7 @@ function drawLook(x,H,look,cloth){
   text(SHOP.name,256,230,"118px "+SIGN,ink,420);
   spaced(x,3);text(SHOP.line,256,306,"54px "+BOLD,ink,420);spaced(x,0);
   x.fillStyle=ink;x.beginPath();x.moveTo(36,356);x.quadraticCurveTo(256,322,476,346);x.lineTo(476,358);x.quadraticCurveTo(256,338,36,368);x.fill();
-  types.forEach((t,i)=>{const cx=94+i*108;bagIcon(x,t,cx,404,46,ink);text(t,cx,450,"23px "+BOLD,ink,96);});
+  types.forEach((t,i)=>{const cx=256+(i-(types.length-1)/2)*108;bagIcon(x,t,cx,404,46,ink);text(t,cx,450,"23px "+BOLD,ink,96);});
   x.fillStyle=ink;box(36.5,H-86,439,49.5,[0,0,21,21]);x.fill();
   text(SHOP.address,256,H-60,"700 30px "+BODY,cloth,410);
  }else if(look==="silver"){
@@ -169,7 +168,7 @@ function drawLook(x,H,look,cloth){
   mark(256,192,52,"#fff",ink);
   outlined(SHOP.name,312,138,ink,"#fff",16);
   spaced(x,3);x.font="62px "+BOLD;x.strokeStyle="#fff";x.lineWidth=12;x.strokeText(SHOP.line,256,408,400);text(SHOP.line,256,408,"62px "+BOLD,ink,400);spaced(x,0);
-  types.forEach((t,i)=>{const l=52+i*104;x.fillStyle="#fff";box(l,452,96,42,9);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.stroke();text(t,l+48,474,"25px "+BOLD,ink,80);});
+  types.forEach((t,i)=>{const l=208+(i-(types.length-1)/2)*104;x.fillStyle="#fff";box(l,452,96,42,9);x.fill();x.strokeStyle=ink;x.lineWidth=3;x.stroke();text(t,l+48,474,"25px "+BOLD,ink,80);});
   x.fillStyle=ink;box(46,512,420,94,14);x.fill();
   text(SHOP.address,256,538,"700 30px "+BODY,"#fff",390);spaced(x,2);text(SHOP.phone,256,578,"40px "+BOLD,"#fff",380);spaced(x,0);
  }else if(look==="name-repeat"){
@@ -178,7 +177,7 @@ function drawLook(x,H,look,cloth){
   mark(256,186,50,"#fff",ink);
   outlined(SHOP.name,306,140,ink,cloth,18);
   x.fillStyle=ink;x.fillRect(76,374,360,56);spaced(x,4);text(SHOP.line,256,404,"42px "+BOLD,cloth,330);spaced(x,0);
-  x.fillStyle=cloth;box(66,442,380,70,12);x.fill();types.forEach((t,i)=>{const cx=112+i*96;bagIcon(x,t,cx,468,34,ink);text(t,cx,502,"18px "+BOLD,ink,84);});
+  x.fillStyle=cloth;box(66,442,380,70,12);x.fill();types.forEach((t,i)=>{const cx=256+(i-(types.length-1)/2)*96;bagIcon(x,t,cx,468,34,ink);text(t,cx,502,"18px "+BOLD,ink,84);});
   x.fillStyle=ink;x.beginPath();x.moveTo(36,512);x.quadraticCurveTo(256,560,476,512);x.lineTo(476,H-24);x.lineTo(36,H-24);x.closePath();x.fill();
   text(SHOP.address,256,562,"700 29px "+BODY,cloth,400);spaced(x,2);text(SHOP.phone,256,597,"36px "+BOLD,cloth,380);spaced(x,0);
  }else{ // floral

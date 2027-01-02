@@ -44,7 +44,6 @@ let bagRotation=0;
 const loop='<path d="M68 72C68 8 132 8 132 72" fill="none" stroke="C" stroke-width="8"/>';
 const SHAPES={
  "d-cut":'<path d="M35 40H165L172 215H28Z" fill="C"/><rect x="72" y="58" width="56" height="20" rx="10" fill="#efebe3"/>',
- "u-cut":'<path d="M45 25H72V65Q100 100 128 65V25H155L170 215H30Z" fill="C"/>',
  "loop-handle":loop+'<path d="M35 65H165L175 215H25Z" fill="C"/>',
  "box":loop+'<path d="M35 65H150V215H35Z" fill="C"/><path d="M150 65L178 80V200L150 215Z" fill="C"/><path d="M150 65L178 80V200L150 215Z" fill="#000" opacity=".22"/>',
  "side-gusset":loop+'<path d="M40 65H160V215H40Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="C"/><path d="M40 65L22 78V208L40 215ZM160 65L178 78V208L160 215Z" fill="#000" opacity=".22"/>',
