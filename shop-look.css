@@ -415,4 +415,14 @@ body .row .cart-logo .cart-add{display:inline-flex!important;width:auto!importan
 .track-side{display:grid;gap:28px;max-width:420px}.track-side h2{margin:0 0 8px!important}.track-side p{margin:0 0 14px!important}
 #track-mine{display:grid;gap:10px}#track-mine[hidden]{display:none}#track-mine button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
 @media(max-width:860px){.empty-bags{grid-template-columns:repeat(2,minmax(0,1fr))}.track-grid{grid-template-columns:minmax(0,1fr)}.track-side{max-width:none}}
+/* the chosen size beside an A4 sheet and a phone */
+#size-view{--sv-hole:#dfe5e9;margin:0 0 18px!important;padding:14px!important;border:1px solid var(--ln);border-radius:12px;background:var(--sf);scroll-margin-top:150px}
+:root[data-theme="dark"] #size-view{--sv-hole:#1d2429}
+#size-view[hidden]{display:none!important}
+#size-view figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0 0 10px;color:var(--ink2)}
+.sv-cm{color:var(--mut)}
+.sv-art svg{display:block;width:100%;height:250px}
+.sv-label{font-size:var(--sv-font);fill:var(--ink2);font-weight:600}
+#size-view .pd-fine{margin:8px 0 0!important}
+.menu-more{margin:18px 0 0}
 }

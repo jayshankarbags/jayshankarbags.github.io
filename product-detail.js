@@ -57,7 +57,7 @@ function bagSvg(type,name,text,logo,side){
  return '<svg viewBox="0 0 200 236" role="img" aria-label="'+SITE.esc(name)+' '+SITE.esc(item.name)+' illustration"><ellipse cx="100" cy="218" rx="82" ry="7" fill="#000" opacity=".12"/>'+SHAPES[type].replace(/"C"/g,'"'+COLOURS[name]+'"')+(logo?'<image href="'+logo+'" x="72" y="105" width="56" height="34" preserveAspectRatio="xMidYMid meet"/>':'')+'<text x="'+x+'" y="158" text-anchor="middle" font-family="'+(document.getElementById("print-font")?.value||"Arial")+',sans-serif" font-size="15" font-weight="700" fill="'+ink+'"'+fit+'>'+safe+'</text></svg>';
 }
 function drawStage(){
- $("colour-name").textContent=colour;$("colour-name").dataset.colour=colour;
+ $("colour-name").textContent=colour;$("colour-name").dataset.colour=colour;window.drawSize?.();
  $("preview-front").setAttribute("aria-pressed",previewSide==="front");
  $("preview-back").setAttribute("aria-pressed",previewSide==="back");
  if(window.updateBag3D){window.updateBag3D();return;}
@@ -93,6 +93,7 @@ function drawRate(){
  $("qty-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Number(b.dataset.qty)===qty));
  $("size-chips").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",sizeKey(b.dataset.size)===sizeKey(size)));
  $("pd-rate-note").textContent=rated&&!size?"Choose a size to see its rate.":"";
+ window.drawSize?.();
 }
 function drawTable(){
  const box=$("dcut-market-rates");box.hidden=!item.sizes.length;
