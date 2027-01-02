@@ -13,7 +13,7 @@ function getCart() {
 function setCart(cart) {
   memory = cart;
   try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
-  badge();
+  badge(); dispatchEvent(new Event("jsbp-cart"));
 }
 function badge() {
   document.querySelectorAll(".count").forEach(el => el.textContent = getCart().length);

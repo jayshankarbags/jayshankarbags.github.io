@@ -47,7 +47,7 @@ body .designs.work .look-open img{border-radius:11px!important}
 /* the live bag stands in a silver studio */
 body main>section.live{color:var(--ink2)!important;transition:--glow .9s!important;background:linear-gradient(115deg,transparent 30%,#ffffff8c 38%,#ffffff1f 46%,transparent 47%,transparent 64%,#ffffff66 70%,transparent 76%),linear-gradient(color-mix(in srgb,var(--glow) 16%,#fff),color-mix(in srgb,var(--glow) 40%,#f2f5f7) 61.8%,color-mix(in srgb,var(--glow) 62%,#dfe5e9) 62%,color-mix(in srgb,var(--glow) 24%,#f2f5f7) 100%)!important}
 body main>section.live::before{opacity:.12!important}
-body .live h1{color:var(--ink2)!important}
+body .live :is(h1,h2){color:var(--ink2)!important}
 body .live .live-say p{color:#37424a!important}
 body main .live-form input{border:2px solid #7f8b94!important;box-shadow:inset 0 2px 4px #1b25302e,0 1px 0 #fff!important}
 body main .live-form input:focus{outline-color:#0d5c3a!important;border-color:#0d5c3a!important}

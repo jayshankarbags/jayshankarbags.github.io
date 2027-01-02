@@ -6,7 +6,7 @@ body main>section.live{--glow:#a61b1b;position:relative!important;padding:0!impo
 body main>section.live::before{content:""!important;position:absolute!important;z-index:-1!important;inset:0!important;background:radial-gradient(42% 52% at 71% 52%,color-mix(in srgb,var(--glow) 62%,#ffe9bd 38%),transparent 72%)!important;opacity:.5!important;transition:opacity .4s!important}
 body .live .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;grid-template-rows:auto auto 1fr!important;column-gap:56px!important;align-items:start!important;padding-top:52px!important;padding-bottom:44px!important}
 body .live .live-say{grid-column:1!important;align-self:end!important}
-body .live h1{margin:0 0 12px!important;color:#fff!important;font-size:clamp(36px,4.8vw,60px)!important;line-height:1.1!important}
+body .live :is(h1,h2){margin:0 0 12px!important;color:#fff!important;font-size:clamp(36px,4.8vw,60px)!important;line-height:1.1!important}
 body .live .live-say p{margin:0 0 22px!important;color:#d5e6da!important;font-size:18px!important}
 body main .live-form input{width:100%!important;min-height:60px!important;padding:8px 18px!important;border:2px solid var(--gold)!important;border-radius:12px!important;background:#fff!important;color:#14231b!important;font-size:21px!important;font-weight:600!important}
 body main .live-form input::placeholder{color:#5b6a61!important;font-weight:400!important}
@@ -56,7 +56,7 @@ dialog.look::backdrop{background:#03140de6!important}
  body .live .wrap{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding-top:16px!important;padding-bottom:24px!important}
  body main>section.live{background:linear-gradient(#08311f,#0a432b 408px,#052619 409px,#0a3a26)!important}
  body main>section.live::before{background:radial-gradient(64% 210px at 50% 325px,color-mix(in srgb,var(--glow) 62%,#ffe9bd 38%),transparent 74%)!important}
- body .live h1{margin-bottom:6px!important;font-size:31px!important}
+ body .live :is(h1,h2){margin-bottom:6px!important;font-size:31px!important}
  body .live .live-say p{margin-bottom:14px!important;font-size:16px!important}
  body main .live-form input{min-height:56px!important;font-size:19px!important}
  body .live-stage{height:292px!important;margin-top:4px!important}

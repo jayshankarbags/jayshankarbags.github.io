@@ -16,7 +16,7 @@
   const swap = () => {
     if (!window.phoneDesk) return;
     const b = make("button", { type: "button", className: "look-swap " + other, textContent: other === "phone" ? "Show mobile site" : "Show desktop site" });
-    b.onclick = () => { try { localStorage.setItem("jsbp-fit", other); } catch (e) { return; } scrollTo(0, 0); location.reload(); };
+    b.onclick = () => { try { sessionStorage.setItem("jsbp-fit", other); } catch (e) { return; } scrollTo(0, 0); location.reload(); };
     if (other === "phone") document.body.prepend(b); else (document.querySelector("footer") || document.body).append(b);
   };
   if (document.body) swap(); else document.addEventListener("DOMContentLoaded", swap);

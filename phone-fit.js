@@ -1,15 +1,18 @@
 // Phones whose browser is set to "Desktop site" report a page about 980 pixels wide. They get the full computer page, drawn as on a 1280 pixel screen.
-// Who prefers the phone page can switch with the button app.js adds (kept in localStorage "jsbp-fit"): then the page is enlarged instead.
+// Who prefers the phone page can switch with the button app.js adds (kept in sessionStorage "jsbp-fit"): then the page is enlarged instead.
 // Either way the width rules in the stylesheets are measured by the new size.
 // It must be loaded in <head> after the stylesheets, before the page is drawn.
 (() => {
   const root = document.documentElement, nativeMatch = window.matchMedia.bind(window), saved = new Map();
   let factor = 1;
   const DESK = 1280;
-  const phoneLook = () => { try { return localStorage.getItem("jsbp-fit") === "phone"; } catch (e) { return false; } };
+  // the choice lasts for this visit only, so that "Desktop site" always gives the computer page the next time
+  const phoneLook = () => { try { localStorage.removeItem("jsbp-fit"); return sessionStorage.getItem("jsbp-fit") === "phone"; } catch (e) { return false; } };
   const wanted = () => {
-    const real = screen.width, shown = window.innerWidth;
-    const asked = navigator.maxTouchPoints > 0 && real >= 280 && real <= 600 && screen.height > real && shown >= real * 1.5;
+    // some phones swap the two screen sizes when they are turned and others do not, so the side that is now across is worked out here
+    const short = Math.min(screen.width, screen.height), long = Math.max(screen.width, screen.height), turned = window.innerWidth > window.innerHeight;
+    const real = turned ? long : short, shown = window.innerWidth, desktopName = !/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+    const asked = navigator.maxTouchPoints > 0 && short >= 280 && short <= 600 && long > short && (shown >= real * 1.5 || desktopName && shown >= 900 && shown > real * 1.02);
     window.phoneDesk = asked ? (phoneLook() ? "phone" : "desktop") : "";
     return !asked ? 1 : phoneLook() ? shown / real : Math.min(1, shown / DESK);
   };
