@@ -1,0 +1,22 @@
+/* poster.html: the poster on one side, the choices on the other */
+.poster-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;align-items:start}
+.poster-view{position:sticky;top:150px}
+#poster{display:block;width:100%;height:auto;max-height:calc(100vh - 260px);object-fit:contain;object-position:left top}
+#poster.busy{opacity:.55}
+#poster-form{display:grid;gap:22px;max-width:620px}
+#poster-form fieldset{min-width:0;margin:0;padding:0;border:0}
+#poster-form legend{margin:0 0 10px;padding:0;font-size:17px;font-weight:600}
+.poster-chips{display:flex;flex-wrap:wrap;gap:10px}
+.poster-chips label{position:relative;margin:0;font-weight:500}
+.poster-chips label[hidden]{display:none}
+.poster-chips input,.poster-colours input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.poster-chips span{display:flex;align-items:center;min-height:46px;padding:0 16px;border:1.5px solid var(--ln);border-radius:8px;background:var(--card);color:var(--ink2)}
+.poster-chips input:checked+span{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on);font-weight:700}
+.poster-chips input:focus-visible+span,.poster-colours input:focus-visible+span{outline:3px solid var(--on);outline-offset:3px}
+.poster-colours{display:flex;flex-wrap:wrap;gap:10px}
+.poster-colours label{position:relative;width:46px;height:46px;margin:0}
+.poster-colours span{display:block;width:46px;height:46px;border:1px solid #7d8a83;border-radius:50%;background:var(--c)}
+.poster-colours input:checked+span{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink2)}
+#poster-own{display:block;margin:14px 0 0}#poster-own[hidden]{display:none}
+.poster-actions{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0}#poster-note{margin:8px 0 0;min-height:1.5em}
+@media(max-width:860px){.poster-grid{grid-template-columns:minmax(0,1fr);gap:22px}.poster-view{position:static}#poster{max-height:58vh;object-position:center top}.poster-actions .btn{flex:1 1 150px}}

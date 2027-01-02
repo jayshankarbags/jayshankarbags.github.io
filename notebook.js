@@ -2,7 +2,7 @@
 // The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
 // Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
 
 const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units
@@ -147,7 +147,7 @@ function face(pageAt,left,again,popped){
  const c=document.createElement("canvas");c.width=W;c.height=H;paint(c,pageAt,left,again,popped);return c;
 }
 function paint(c,at,left,again,popped){
- const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.setLineDash([]);
+ const x=c.getContext("2d",{willReadFrequently:true});x.setTransform(1,0,0,1,0,0);x.setLineDash([]);
  if(at==="cover")return coverFace(x,again);if(at==="end")return endPaper(x);
  const b=paper(x,left);if(typeof at==="number"&&PAGES[at]){PAGES[at].draw(x,b,again,popped);foot(x,at+1,b,left);}
 }
@@ -167,7 +167,7 @@ async function start(){
  const plain=color=>new THREE.MeshStandardMaterial({color,roughness:.92,envMapIntensity:.25});
  const add=(g,m,x=0,y=0,z=0,to=book)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;to.add(o);return o;};
  // the green cutting mat of a print shop
- const mat=document.createElement("canvas");mat.width=mat.height=512;{const x=mat.getContext("2d");x.fillStyle="#17634a";x.fillRect(0,0,512,512);x.strokeStyle="rgba(214,240,205,.24)";x.lineWidth=1.5;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,512);x.moveTo(0,i*64);x.lineTo(512,i*64);x.stroke();}x.strokeStyle="rgba(226,246,214,.5)";x.lineWidth=3;x.strokeRect(0,0,512,512);}
+ const mat=document.createElement("canvas");mat.width=mat.height=512;{const x=mat.getContext("2d",{willReadFrequently:true});x.fillStyle="#17634a";x.fillRect(0,0,512,512);x.strokeStyle="rgba(214,240,205,.24)";x.lineWidth=1.5;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,512);x.moveTo(0,i*64);x.lineTo(512,i*64);x.stroke();}x.strokeStyle="rgba(226,246,214,.5)";x.lineWidth=3;x.strokeRect(0,0,512,512);}
  const matMap=new THREE.CanvasTexture(mat);matMap.colorSpace=THREE.SRGBColorSpace;matMap.wrapS=matMap.wrapT=THREE.RepeatWrapping;matMap.repeat.set(18,14);matMap.anisotropy=8;
  add(new THREE.PlaneGeometry(36,28),new THREE.MeshStandardMaterial({map:matMap,roughness:.95,envMapIntensity:.2}),0,0,-.12).castShadow=false;
 
@@ -195,7 +195,7 @@ async function start(){
   return s;
  }
  function tabFace(p,middle){
-  const c=document.createElement("canvas");c.width=108;c.height=208;const x=c.getContext("2d"),hex=hexOf(FIRST[p.shape]);x.fillStyle=hex;x.beginPath();x.roundRect(0,0,108,208,[22,22,22,22]);x.fill();
+  const c=document.createElement("canvas");c.width=108;c.height=208;const x=c.getContext("2d",{willReadFrequently:true}),hex=hexOf(FIRST[p.shape]);x.fillStyle=hex;x.beginPath();x.roundRect(0,0,108,208,[22,22,22,22]);x.fill();
   x.translate(middle,104);x.rotate(Math.PI/2);write(x,t(p.title).replace(/ (bags?|बॅग|बैग)$/i,""),0,0,186,{px:38,weight:"700",ink:FIRST[p.shape]==="Yellow"?"#2a1c00":"#fff",align:"center",lines:1});return c;
  }
  const high=(s)=>{const n=sheets.length;return [(n-s.i)*THICK,(s.i+1)*THICK];};
@@ -346,6 +346,7 @@ async function start(){
  const redraw=()=>{PAGES=pages();for(const k in blank){blank[k].dispose();delete blank[k];}build();jumps();label();};
  let first=true;SITE.onChange(()=>{if(first){first=false;return;}redraw();});
  document.querySelector("select.lang")?.addEventListener("change",()=>setTimeout(redraw,50));
+ renderer.domElement.addEventListener("bags:back",()=>{dirty=true;});
  requestAnimationFrame(tick);
  window.notebook={go,get state(){return {turned,last,wide,pages:PAGES.length,moving:sheets.some(s=>s.tween),bags:bags.length};},where};
  // the cover opens once by itself to show that the pages can be turned

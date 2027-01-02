@@ -3,7 +3,7 @@
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
 await fontsReady;
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
@@ -16,6 +16,9 @@ function openStudio(){return opening??=(async()=>{
  const camera=new THREE.PerspectiveCamera(30,480/528,.1,100);const place=makeStand(THREE,scene);
  const holder=new THREE.Group();holder.rotation.y=-.5;scene.add(holder);
  studio={renderer,scene,camera,place,holder};
+ // the phone took the 3D memory away: ready pictures stand in until the bags are drawn again
+ const again=()=>{leave();choose(null);for(const s of spins){if(s.picture){s.angle=FRONT;s.img.style.opacity="";s.canvas.getContext("2d").clearRect(0,0,480,528);}else s.dirty=true;}wake();};
+ renderer.domElement.addEventListener("webglcontextlost",()=>{studio.lost=true;again();});renderer.domElement.addEventListener("bags:back",()=>{studio.lost=false;again();});
 })();}
 function photo(type,colour){
  const key=type+colour;if(cache.has(key))return cache.get(key);
@@ -100,6 +103,7 @@ function copy(s){render(s);const x=s.canvas.getContext("2d");x.clearRect(0,0,480
 function choose(s){if(star&&star!==s)star.angle=FRONT;if(stage&&stage!==s)leave();star=s;if(s)s.time=0;}
 const onScreen=c=>{const r=c.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
 function turn(now){
+ if(studio?.lost){turning=false;return;}
  if(now-last<(star?15:30)){requestAnimationFrame(turn);return;}
  const dt=Math.min(now-last,50),still=now>=scrolling;last=now;const todo=[];let built=false,waiting=false,copied=false;
  for(const s of spins){
@@ -131,4 +135,14 @@ function develop(img){
 const queue=new Set();let busy=false;
 function pump(){const img=queue.values().next().value;if(!img){busy=false;return;}queue.delete(img);develop(img);requestAnimationFrame(pump);}
 function ask(img){queue.add(img);if(!busy){busy=true;requestAnimationFrame(pump);}}
-export {ask as develop};
+// one large still picture of a bag on its stand, for the posters
+async function portrait(type,colour,width){
+ await openStudio();const {renderer,scene,camera,place,holder}=studio,height=Math.round(width*1.1),out=document.createElement("canvas");
+ disposeBag(holder);holder.rotation.y=-.42;
+ const bag=makeBag(THREE,type,SITE.hex(colour)||COLOURS[colour]||COLOURS[DEFAULTS[type]],{shop:true});
+ holder.add(bag);place(bag,-.42,camera);
+ renderer.setSize(width,height,false);renderer.render(scene,camera);
+ out.width=width;out.height=height;out.getContext("2d").drawImage(renderer.domElement,0,0);
+ renderer.setSize(480,528,false);disposeBag(holder);return out;
+}
+export {ask as develop,portrait};

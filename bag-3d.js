@@ -1,6 +1,6 @@
 // Bag Studio 3D preview on the product page. Uses the same realistic models as the catalogue.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
 await fontsReady;
 
 const stage=document.getElementById("stage");
@@ -48,6 +48,6 @@ if(stage){try{
  el.addEventListener("pointermove",e=>{if(x===null)return;angle+=(e.clientX-x)*.012/(window.phoneFit||1);x=e.clientX;draw();});
  for(const t of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(t,()=>{x=null;hold=performance.now()+1200;});
  for(const id of ["print-ink","print-font","logo-size"])$(id)?.addEventListener("input",update);
- new ResizeObserver(resize).observe(el);resize();update();
+ new ResizeObserver(resize).observe(el);el.addEventListener("bags:back",draw);resize();update();
  new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;}).observe(el);requestAnimationFrame(turn);
 }catch(err){console.warn("3D preview unavailable.",err);}}

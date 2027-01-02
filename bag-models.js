@@ -92,7 +92,7 @@ function drawWedding(x,H,art){
  const ink="#8a1216",gold="#c47a10",text=(v,px,y,font,colour,max=440)=>{x.fillStyle=colour;x.font=font;x.fillText(v,px,y,max);};
  text(WEDDING.top,256,H*.2,"700 27px "+BODY,gold);
  if(art){ // Ganesh drawing from the first design, recoloured to the print colour
-  const g=document.createElement("canvas");g.width=192;g.height=236;const q=g.getContext("2d");
+  const g=document.createElement("canvas");g.width=192;g.height=236;const q=g.getContext("2d",{willReadFrequently:true});
   q.drawImage(art,art.width*.375,art.height*.14,art.width*.25,art.height*.235,0,0,192,236);
   q.globalCompositeOperation="lighten";q.fillStyle=ink;q.fillRect(0,0,192,236);
   x.save();x.globalCompositeOperation="multiply";x.drawImage(g,256-61,H*.235,122,150);x.restore();
@@ -265,7 +265,7 @@ function drawDesign(x,H,style,cloth,d){
 // one printed side of a bag as a flat picture; plain leaves out the fabric grain and stitches
 export function faceCanvas(style,colour,{lines=[],ink,art,shop,wedding,look,design,plain,res=512}){
  const {w,h}=SHAPES[style],c=document.createElement("canvas"),H=Math.round(512*h/w);c.width=res;c.height=Math.round(res*h/w);
- const x=steadyText(c.getContext("2d"));x.scale(res/512,c.height/H);
+ const x=steadyText(c.getContext("2d",{willReadFrequently:true})); // kept in ordinary memory: a phone empties the other kind while the page is in the backgroundx.scale(res/512,c.height/H);
  x.fillStyle=colour;x.fillRect(0,0,512,H);
  if(art&&!wedding)x.drawImage(art,0,0,512,H);
  // fabric grain
@@ -294,7 +294,7 @@ function faceTexture(THREE,style,colour,print){
 let weave;
 function weaveMap(THREE){
  if(weave)return weave;
- const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");
+ const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d",{willReadFrequently:true});
  x.fillStyle="#808080";x.fillRect(0,0,256,256);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  for(let i=0;i<256;i+=8)for(let j=0;j<256;j+=8){const v=Math.round(62+rnd()*26);x.fillStyle="rgb("+v+","+v+","+v+")";x.beginPath();x.arc(j+(i%16?6:2),i+4,2,0,7);x.fill();}
@@ -366,7 +366,7 @@ export function makeBag(THREE,style,colour,print={}){
 
 // Round display stand with soft shadows. Returns place(bag,angle,camera): puts the stand under the bag and fits both in the picture.
 export function makeStand(THREE,scene){
- const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,6,64,64,64);
+ const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d",{willReadFrequently:true}),g=x.createRadialGradient(64,64,6,64,64,64);
  g.addColorStop(0,"rgba(45,32,14,1)");g.addColorStop(.45,"rgba(45,32,14,.55)");g.addColorStop(1,"rgba(45,32,14,0)");x.fillStyle=g;x.fillRect(0,0,128,128);
  const map=new THREE.CanvasTexture(c),stand=new THREE.Group();
  const shade=(opacity,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=y;stand.add(m);return m;};
@@ -417,4 +417,9 @@ export function addLights(THREE,scene,renderer){
   if(!bag||bag!==shown||Math.abs(holder.rotation.y-turned)>.05){shown=bag;turned=holder?.rotation.y;renderer.shadowMap.needsUpdate=true;}
  };
  scene.environment=studioRoom(THREE,renderer);
+ // A phone may take the 3D memory away while the page is in the background. three.js sends the shapes and prints again by itself;
+ // the reflected room and the shadow have to be made again here, and then every page draws its picture once more ("bags:back").
+ const el=renderer.domElement;
+ el.addEventListener("webglcontextlost",()=>rooms.delete(renderer));
+ el.addEventListener("webglcontextrestored",()=>{shown=null;scene.environment=studioRoom(THREE,renderer);clearTimeout(el.back);el.back=setTimeout(()=>el.dispatchEvent(new Event("bags:back")));});
 }

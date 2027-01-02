@@ -1,8 +1,8 @@
 // The stage at the top of the home page: type a shop name and it is printed on a 3D bag at once.
 // The same name, colour and design open on the product page through the "Use this design" button.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
-import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=8";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
+import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=9";
 await fontsReady;
 const rested=()=>new Promise(r=>setTimeout(r)); // lets taps and scrolling through between two heavy jobs
 
@@ -113,6 +113,6 @@ await rested();for(const m of new Set(holder.children[0].children.map(o=>o.mater
 await renderer.compileAsync(holder,camera,scene).catch(()=>{});
 $("live-more").hidden=!name();
 stage.querySelector("img")?.remove();stage.prepend(el);box.classList.add("ready");
-resize();new ResizeObserver(resize).observe(stage);
+resize();new ResizeObserver(resize).observe(stage);el.addEventListener("bags:back",draw);
 new IntersectionObserver(l=>{seen=l.at(-1).isIntersecting;}).observe(stage);
 requestAnimationFrame(tick);

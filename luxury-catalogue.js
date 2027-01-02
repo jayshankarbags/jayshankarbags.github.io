@@ -1,5 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
 await fontsReady;
 const $=id=>document.getElementById(id);
 const stage=$("lc-stage"), status=$("modelStatus");
@@ -36,7 +36,7 @@ try{
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(34,1,.1,100);place=makeStand(THREE,scene);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.setClearColor(0x000000,0);
  stage.prepend(renderer.domElement);renderer.domElement.setAttribute("aria-label","Interactive 3D bag preview. Drag to rotate.");renderer.domElement.style.cssText="position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab";
- addLights(THREE,scene,renderer);
+ addLights(THREE,scene,renderer);renderer.domElement.addEventListener("bags:back",draw);
  bag=new THREE.Group();scene.add(bag);buildBag();resize();new ResizeObserver(resize).observe(stage);
  draw();
  stage.querySelector(".lc-fallback-bag")?.remove();

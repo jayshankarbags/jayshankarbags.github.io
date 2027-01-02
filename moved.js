@@ -27,4 +27,10 @@
   const wait = document.createElement("link");
   wait.rel = "expect"; wait.href = "#page-end"; wait.setAttribute("blocking", "render");
   document.currentScript.after(wait);
+  setTimeout(() => wait.remove(), 1500); // on a slow connection half a page is better than none
 })();
+
+// In the dark look the empty page is dark as well, instead of a white flash.
+try {
+  if (localStorage.getItem("jsbp-look") === "dark") document.head.append(Object.assign(document.createElement("meta"), { name: "color-scheme", content: "dark" }));
+} catch (error) { /* no storage: the light look */ }

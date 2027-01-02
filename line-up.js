@@ -1,7 +1,7 @@
 // The top of the home page: 3D bags hang on a steel rail that runs away from the visitor. The next bag comes in from the right,
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=24";
 import {shop} from "./rail-shop.js?v=1";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +45,7 @@ async function start(){
  const add=(g,to,x=0,y=0,z=0)=>{const m=new THREE.Mesh(g,steel);m.position.set(x,y,z);to.add(m);return m;};
  const WIDE={"u-cut":.84,"side-gusset":.52,drawstring:.5};
  // a soft shadow on the floor
- const sc=document.createElement("canvas");sc.width=sc.height=128;{const x=sc.getContext("2d"),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,"rgba(20,28,36,.5)");g.addColorStop(.5,"rgba(20,28,36,.18)");g.addColorStop(1,"rgba(20,28,36,0)");x.fillStyle=g;x.fillRect(0,0,128,128);}
+ const sc=document.createElement("canvas");sc.width=sc.height=128;{const x=sc.getContext("2d",{willReadFrequently:true}),g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,"rgba(20,28,36,.5)");g.addColorStop(.5,"rgba(20,28,36,.18)");g.addColorStop(1,"rgba(20,28,36,0)");x.fillStyle=g;x.fillRect(0,0,128,128);}
  const smap=new THREE.CanvasTexture(sc),sgeo=new THREE.PlaneGeometry(2.7,1.5);
 
  let deep=4.7,hung=[],pos=0,speed=0,goal=null,dirty=true;
@@ -133,7 +133,7 @@ async function start(){
  shop.studio={
   show(host,shape,hex){
    if(!guest){
-    renderer.render(scene,camera);still.width=el.width;still.height=el.height;still.getContext("2d").drawImage(el,0,0);el.replaceWith(still);host.append(el);over=-1;goal=null;pos=Math.round(pos);
+    renderer.render(scene,camera);still.width=el.width;still.height=el.height;still.getContext("2d",{willReadFrequently:true}).drawImage(el,0,0);el.replaceWith(still);host.append(el);over=-1;goal=null;pos=Math.round(pos);
     guest={turn:-.1,a:0,v:0,grip:null,one:null,
      size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);eye.aspect=w/h;const far=Math.max(7,4.9/eye.aspect);eye.position.set(0,.55,far);eye.lookAt(0,.44,0);eye.updateProjectionMatrix();},
      draw(dt){const g=this;g.v+=(-26*g.a-2.3*g.v)*dt;g.a+=g.v*dt;if(calm)g.a=0;else if(!g.grip)g.turn+=dt*.35;g.one.swing.setRotationFromAxisAngle(swingAxis,g.a);g.one.holder.rotation.y=g.one.hangs.rotation.y=g.turn;renderer.render(room,eye);}};
@@ -152,6 +152,7 @@ async function start(){
  resize();await hang();el.setAttribute("aria-label",say("3D bags hanging on a rail"));place(0);renderer.render(scene,camera);
  stage.prepend(el);box.classList.add("ready");new ResizeObserver(resize).observe(stage);
  let first=true;SITE.onChange(()=>{if(first){first=false;return;}const key=looks.map(l=>l.p.id+l.hex).join();list();if(!looks.length)return;if(looks.map(l=>l.p.id+l.hex).join()!==key){pos=0;goal=null;hang();}now=-1;show(front());});
+ el.addEventListener("bags:back",()=>{dirty=true;});
  requestAnimationFrame(tick);
  setTimeout(()=>looks.forEach(l=>l.side.forEach(c=>{new Image().src="line-"+l.p.shape+"-"+c.toLowerCase().replace(/ /g,"-")+".webp";})),2500); // so that the colours are there at once
  window.lineUp={to,get state(){return {front:front(),n:looks.length,moving:!!goal,paused,over,guest:!!guest,tilt:hung.map(h=>+h.a.toFixed(3))};}};

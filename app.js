@@ -27,6 +27,14 @@
   document.addEventListener("focusin", e => { if (typing(e)) { clearTimeout(back); root.classList.add("typing"); } });
   document.addEventListener("focusout", e => { if (typing(e)) { clearTimeout(back); back = setTimeout(() => root.classList.remove("typing"), 400); } });
 
+  // sw.js keeps the website's files on the device, so the next page opens quickly on a slow connection (not in test browsers)
+  if ("serviceWorker" in navigator && !navigator.webdriver) addEventListener("load", () => setTimeout(async () => {
+    try {
+      await navigator.serviceWorker.register("sw.js");
+      (await navigator.serviceWorker.ready).active.postMessage(performance.getEntriesByType("resource").map(r => r.name));
+    } catch (error) { console.warn("Files are not kept on this device:", error.message); }
+  }, 3000));
+
   // ---- bottom tabs
   const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
   const page = location.pathname.split("/").pop() || "index.html";
