@@ -7,7 +7,7 @@
 <meta name="description" content="Work out the approximate cost of D-Cut non-woven bags by size and quantity, and choose the right GSM.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&amp;display=swap"><link rel="stylesheet" href="style.css?v=33">
  <link rel="stylesheet" href="interface-refresh.css?v=7">
-<link rel="stylesheet" href="royal.css?v=23"><link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="shop-look.css?v=10"><link rel="stylesheet" href="silver.css?v=9">
+<link rel="stylesheet" href="royal.css?v=23"><link rel="stylesheet" href="app.css?v=9"><link rel="stylesheet" href="shop-look.css?v=11"><link rel="stylesheet" href="silver.css?v=10">
 <link rel="canonical" href="https://jayshankarbags.github.io/calculator.html">
 <meta property="og:title" content="Non-Woven Bag Rate Calculator by Size | Jay Shankar Bag Printing">
 <meta property="og:type" content="website">
@@ -26,7 +26,12 @@
 </header>
 <main>
 <section class="pagehead"><div class="wrap"><h1>Rate calculator</h1><p>Rates shown are approximate. Final rate is confirmed on WhatsApp.</p></div></section>
-<section><div class="wrap two top"><form id="calc"><label>Bag type<select name="type"></select></label><label>Size<select name="size"></select></label><label>Quantity<input name="qty" type="number" min="500" step="1" value="1000" required></label><small>Minimum 500 bags for each size and colour.</small><button class="btn">Add to cart</button><p id="calc-status" role="status"></p></form><div><h2>Your estimate</h2><p class="price" id="calc-total" aria-live="polite"></p><p id="calc-rate"></p><p><a class="btn ghost" id="calc-wa" target="_blank" rel="noopener">Ask for final rate</a></p></div></div></section>
+<section><div class="wrap two top"><form id="calc"><label>Bag type<select name="type"></select></label><label>Size<select name="size"></select></label><label>Quantity<input name="qty" type="number" min="500" step="1" value="1000" required></label><small>Minimum 500 bags for each size and colour.</small><details id="how-many"><summary>How many bags do I need?</summary><div class="hm-in">
+<div class="hm-row"><label for="hm-day">Bags you give in one day</label><div class="size-chips"><input id="hm-day" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="e.g. 40"><button type="button" data-day="20">20</button><button type="button" data-day="50">50</button><button type="button" data-day="100">100</button></div></div>
+<div class="hm-row"><b id="hm-week">Open days in a week</b><div class="size-chips" role="group" aria-labelledby="hm-week"><button type="button" data-week="5">5</button><button type="button" data-week="6">6</button><button type="button" data-week="7">7</button></div></div>
+<div class="hm-row"><b id="hm-months">Months the bags should last</b><div class="size-chips" role="group" aria-labelledby="hm-months"><button type="button" data-months="1">1</button><button type="button" data-months="2">2</button><button type="button" data-months="3">3</button><button type="button" data-months="6">6</button></div></div>
+<div class="hm-out" aria-live="polite" hidden><p>You need about</p><p class="hm-need"></p><p class="hm-month"></p><p class="hm-until"></p><button type="button" class="hm-use"></button><p class="hm-tip">Delivery takes about 10 days, so order the next bags two weeks before these run out.</p></div>
+</div></details><button class="btn">Add to cart</button><p id="calc-status" role="status"></p></form><div><h2>Your estimate</h2><p class="price" id="calc-total" aria-live="polite"></p><p id="calc-rate"></p><p><a class="btn ghost" id="calc-wa" target="_blank" rel="noopener">Ask for final rate</a></p></div></div></section>
 <section id="rate-list" hidden><div class="wrap"><h2>Rate list</h2><p>Approximate rate for one bag. GST and freight extra.</p><div id="rate-tables"></div><p><a class="btn" id="rate-share" target="_blank" rel="noopener">Share rate list on WhatsApp</a></p></div></section>
 <section class="alt"><div class="wrap"><h2>Which GSM should I choose?</h2><p>GSM is the weight of the cloth. Higher GSM is thicker and stronger, and costs more.</p><div class="scroll"><table><tr><th>GSM</th><th>Good for</th></tr><tr><td>60 GSM</td><td>Light items and giveaways</td></tr><tr><td>70 GSM</td><td>Everyday shop bags</td></tr><tr><td>80 GSM / Custom</td><td>Heavier items and repeated use</td></tr></table></div><p>This is a general guide. Strength also depends on the handle and stitching, so tell us the weight you will carry.</p></div></section>
 </main>
@@ -34,7 +39,7 @@
 <script src="backend-config.js"></script><script src="content.js?v=11"></script><script src="script.js?v=29"></script>
 <script src="shop.js?v=32"></script>
 <script src="store.js?v=30"></script>
-<script src="words.js?v=30"></script><script src="extras.js?v=29"></script><script src="app.js?v=12"></script><script src="visit.js?v=2"></script>
-<script src="calculator.js?v=4"></script>
+<script src="words.js?v=31"></script><script src="extras.js?v=29"></script><script src="app.js?v=12"></script><script src="visit.js?v=2"></script>
+<script src="calculator.js?v=4"></script><script src="how-many.js?v=1"></script>
 <i id="page-end" hidden></i></body>
 </html>

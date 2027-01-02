@@ -425,4 +425,24 @@ body .row .cart-logo .cart-add{display:inline-flex!important;width:auto!importan
 .sv-label{font-size:var(--sv-font);fill:var(--ink2);font-weight:600}
 #size-view .pd-fine{margin:8px 0 0!important}
 .menu-more{margin:18px 0 0}
+#how-many{margin:4px 0 16px!important;border:1px solid var(--ln);border-radius:12px;background:var(--sf);scroll-margin-top:150px;min-width:0}
+#how-many summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:0 16px!important;cursor:pointer;font-weight:600;color:var(--on);list-style:none}
+#how-many summary::-webkit-details-marker{display:none}
+#how-many summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-5px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#how-many[open] summary::after{margin-top:5px;transform:rotate(225deg)}
+.hm-in{display:grid!important;gap:16px!important;padding:6px 16px 18px!important}
+.hm-row{display:grid;gap:8px;min-width:0}
+.hm-row>:is(b,label){display:block!important;margin:0!important;font-weight:600!important;color:var(--ink2)}
+.hm-row .size-chips{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;max-width:520px}
+.hm-row .size-chips:has([data-week]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.hm-row .size-chips:has(#hm-day){grid-template-columns:2fr 1fr 1fr 1fr!important}
+.hm-row .size-chips button{padding:0 4px!important;min-width:0}
+#hm-day{width:100%!important;min-width:0;min-height:46px!important;margin:0!important}
+.hm-out{padding-top:16px!important;border-top:1px solid var(--ln)}
+.hm-out[hidden]{display:none!important}
+.hm-out p{margin:0 0 4px!important;color:var(--ink2)}
+.hm-out .hm-need{font-size:32px!important;line-height:1.25!important;font-weight:700!important;color:var(--on)!important}
+.hm-use{width:100%;min-height:50px!important;margin:12px 0 10px!important;border:0;border-radius:8px;background:#0f6b43!important;color:#fff!important;font-family:inherit;font-size:17px!important;font-weight:600!important;cursor:pointer}
+.hm-use:disabled{background:transparent!important;color:var(--on)!important;border:1.5px solid var(--ln);cursor:default}
+.hm-out .hm-tip{color:var(--mut)!important}
 }

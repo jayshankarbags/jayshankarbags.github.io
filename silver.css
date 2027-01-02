@@ -32,6 +32,7 @@ body :is(.btn.ghost,.lc-outline,.pd-btn.pd-secondary,.acc-wide,.pd-share,.pd-cus
 body :is(.btn.ghost,.lc-outline,.pd-btn.pd-secondary,.acc-wide,.pd-share,.cta .btn):hover{background:#d5dbe0!important;border-color:#6d7982!important;color:#161d23!important}
 :root[data-theme="dark"] body .cta .btn{color:#fff!important}
 .size-chips button[aria-pressed="true"]{border:2px solid var(--on)!important;background:var(--card)!important}
+body #how-many .hm-row .size-chips button[aria-pressed="true"]{border:2px solid #0f6b43!important;background:#0f6b43!important;color:#fff!important}
 #cart .row .btn{background:none!important;border-color:transparent!important;color:#a3261c!important}
 :root[data-theme="dark"] #cart .row .btn{color:#ffb0a8!important}
 /* plates and rooms */
