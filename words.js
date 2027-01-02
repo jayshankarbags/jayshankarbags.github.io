@@ -1372,6 +1372,8 @@ const WORDS = {
 "Your name and colours": ["तुमचे नाव आणि रंग", "आपका नाम और रंग"],
 "About 10 days": ["सुमारे 10 दिवस", "लगभग 10 दिन"],
 "Delivery time": ["डिलिव्हरीची वेळ", "डिलीवरी का समय"],
+"Need help?": ["मदत हवी आहे?", "मदद चाहिए?"],
+"No order number? Ask us on WhatsApp with your name and mobile number.": ["ऑर्डर नंबर नाही? तुमचं नाव आणि मोबाइल नंबर WhatsApp वर पाठवा.", "ऑर्डर नंबर नहीं है? अपना नाम और मोबाइल नंबर WhatsApp पर भेजें."],
 "WhatsApp help": ["WhatsApp वर मदत", "WhatsApp पर मदद"],
 "Shop by bag type": ["बॅगच्या प्रकारानुसार", "बैग के प्रकार से"],
 "Shop by business": ["व्यवसायानुसार", "व्यवसाय के अनुसार"],

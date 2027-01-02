@@ -53,7 +53,10 @@ if (list) {
     const cart = getCart();
     checkout.hidden = document.getElementById("cart-sum").hidden = !cart.length;
     if (!cart.length) {
-      list.innerHTML = '<div class="empty-cart"><h2>Your cart is empty.</h2><p><a class="btn" href="products.html">Browse bags</a></p></div>';
+      list.innerHTML = '<div class="empty-cart"><h2>Your cart is empty.</h2><p><a class="btn" href="products.html">Browse bags</a></p></div><h2 class="empty-title">Shop by bag type</h2><div class="empty-bags">' + SITE.visible.map((p, i) => {
+        const shape = p.shape || p.id, colour = ["Red", "Green", "Orange", "Blue", "Maroon", "Purple"][i % 6];
+        return `<a href="products.html?type=${encodeURIComponent(p.id)}"><img data-bag="${SITE.esc(shape)}" data-colour="${colour}" src="${SITE.picture(shape, colour) || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}" width="420" height="462" alt=""><span>${SITE.esc(p.name)}</span></a>`;
+      }).join("") + "</div>";
       return;
     }
     let low = 0, high = 0, unpriced = false;

@@ -42,10 +42,16 @@
   TABS.forEach(([name, href, d]) => {
     const a = make("a", { href, innerHTML: icon(d) }, make("span", { textContent: name }));
     if (name === "Cart") a.append(make("b", { className: "count", textContent: read("jsbp-cart", []).length }));
-    if (href.split("?")[0] === page && (name !== "Design" || location.hash === "#customizer")) a.setAttribute("aria-current", "page");
     tabs.append(a);
   });
   document.body.append(tabs);
+  // every page belongs to a tab, so the bar always shows where the visitor is
+  const PART = { "products.html": "Shop", "product.html": "Shop", "catalogue.html": "Shop", "calculator.html": "Shop", "track.html": "You", "contact.html": "You", "privacy.html": "You", "about.html": "Home", "printing.html": "Home", "bag-printing-marathi.html": "Home", "bag-viewer.html": "Design" };
+  const markTab = () => TABS.forEach(([name, href], i) => {
+    const part = page === "product.html" && location.hash === "#customizer" ? "Design" : PART[page], a = tabs.children[i];
+    if (href === page) a.setAttribute("aria-current", "page"); else if (name === part) a.setAttribute("aria-current", page === "products.html" ? "page" : "true"); else a.removeAttribute("aria-current");
+  });
+  addEventListener("hashchange", markTab); markTab();
 
   // ---- search in the header
   const header = document.querySelector("header");
@@ -110,6 +116,17 @@
   if (track) {
     const known = orders.find(o => o.saved && o.id === track.elements.order_number.value);
     if (known) { track.elements.mobile.value = known.mobile; track.requestSubmit(); }
+    // orders made on this device open with one tap
+    const mine = orders.filter(o => o.saved).slice(0, 5);
+    if (mine.length) {
+      $("track-mine").append(make("h2", { textContent: "Your orders" }), ...mine.map(o => {
+        const b = make("button", { type: "button", className: "acc-wide" }, make("strong", { textContent: o.id }), make("small", { textContent: new Date(o.date).toLocaleDateString("en-IN") }));
+        b.addEventListener("click", () => { track.elements.order_number.value = o.id; track.elements.mobile.value = o.mobile; track.requestSubmit(); });
+        return b;
+      }));
+      $("track-mine").hidden = false;
+    }
+    $("track-wa").href = "https://wa.me/" + BUSINESS.whatsapp;
   }
 
   const account = $("account");

@@ -404,4 +404,15 @@ body .row .cart-logo .cart-add{display:inline-flex!important;width:auto!importan
 .pd-stage:has(~ .pd-customizer.open){box-shadow:0 -4px 0 12px var(--bg)!important}
 @media(min-width:861px) and (min-height:900px){.app .pd-stage:has(~ .pd-customizer.open){position:sticky!important;top:72px!important;z-index:5!important}}
 @media print{header,footer,.tabs{display:none!important}}
+/* an empty cart shows the bags, and the tracking page this device's orders and help */
+.cart-grid:has(.empty-cart){display:block!important}
+.empty-title{margin:28px 0 14px!important}
+.empty-bags{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.empty-bags a{display:block;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--ink)!important;text-align:center;text-decoration:none;font-weight:600}
+.empty-bags img{display:block;width:100%;height:auto;margin:0 0 8px;border-radius:8px;background:none}
+.track-grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:28px;align-items:start}
+.track-grid #track-result{grid-column:1/-1;margin-top:0!important}
+.track-side{display:grid;gap:28px;max-width:420px}.track-side h2{margin:0 0 8px!important}.track-side p{margin:0 0 14px!important}
+#track-mine{display:grid;gap:10px}#track-mine[hidden]{display:none}#track-mine button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%}
+@media(max-width:860px){.empty-bags{grid-template-columns:repeat(2,minmax(0,1fr))}.track-grid{grid-template-columns:minmax(0,1fr)}.track-side{max-width:none}}
 }
