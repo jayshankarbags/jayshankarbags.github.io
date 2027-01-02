@@ -9,13 +9,14 @@
   const remember = e => {
     const card = e.target.closest?.(".bag-item-card,.pd");
     from = card && card.querySelector(".spin-canvas,#stage canvas"); at = Date.now();
+    const still = card?.querySelector("img[data-bag]"); if (still && still.style.opacity !== "0" && still.naturalWidth > 1 && !card.querySelector("#stage canvas")) from = still; // its 3D bag is not built yet
   };
   document.addEventListener("click", remember, true); document.addEventListener("submit", remember, true);
   const shown = n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
   function fly(target) {
     const a = from.getBoundingClientRect(), b = target.getBoundingClientRect(), side = Math.min(a.width, 150);
     const copy = make("canvas", { width: 240, height: 264, className: "fly-bag" });
-    try { const k = Math.min(240 / from.width, 264 / from.height), w = from.width * k, h = from.height * k; copy.getContext("2d").drawImage(from, (240 - w) / 2, (264 - h) / 2, w, h); } catch (e) { return; }
+    try { const fw = from.naturalWidth || from.width, fh = from.naturalHeight || from.height, k = Math.min(240 / fw, 264 / fh), w = fw * k, h = fh * k; copy.getContext("2d").drawImage(from, (240 - w) / 2, (264 - h) / 2, w, h); } catch (e) { return; }
     const x = a.left + (a.width - side) / 2, y = Math.max(70, Math.min(innerHeight - 260, a.top + 10));
     Object.assign(copy.style, { width: side + "px", left: x + "px", top: y + "px" });
     document.body.append(copy);

@@ -1,9 +1,9 @@
-// Turns our own 3D models into product photos for every <img data-bag="type" data-colour="Name">.
+// Turns our own 3D models into product photos for every <img data-bag="type" data-colour="Name"> that near.js hands over.
 // Images inside .bag-pic or [data-spin] become live bags on a stand. They always turn and can be dragged.
 // data-look="silver" shows one of the ready styles listed in LOOKS (bag-models.js).
 // data-art="file.jpg" prints a customer design on the bag instead of our own sample print.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import {LOOKS,makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
 await fontsReady;
 
 const COLOURS={"Milky White":"#f1ebdc",White:"#fbfbf8",Brown:"#8b5a2b",Maroon:"#6d1a24",Black:"#20252b",Red:"#a91d25",Blue:"#1f479e",Green:"#17663e",Yellow:"#e9b81c",Pink:"#bd2a6b",Orange:"#d0560f",Purple:"#63318a","Custom Colour":"#0f6b66"};
@@ -41,7 +41,7 @@ const models=new Map();
 function model(s){
  let m=models.get(s.key);
  if(m)models.delete(s.key);
- else{const bag=s.build();m={bag};}
+ else m={bag:s.build(),maps:null};
  models.set(s.key,m);
  if(models.size>KEEP){const [key,old]=models.entries().next().value;models.delete(key);disposeBag(old.bag);old.bag.removeFromParent();}
  return m;
@@ -55,7 +55,7 @@ async function spin(img){
  openStudio();
  const canvas=document.createElement("canvas");canvas.width=480;canvas.height=528;canvas.className="spin-canvas";
  canvas.setAttribute("role","img");canvas.setAttribute("aria-label",img.alt+". 3D bag, drag to rotate.");
- host.classList.add("spin-host");host.append(canvas);img.style.opacity=0;
+ host.classList.add("spin-host");img.after(canvas);
  const s={canvas,ctx:canvas.getContext("2d"),angle:FRONT,visible:false,dirty:true,drawn:false,hold:0,last:0,x:null,key:[img.dataset.bag,img.dataset.colour,file||img.dataset.look||"",print.res].join("|"),
   build:()=>makeBag(THREE,img.dataset.bag,style?.colour||SITE.hex(img.dataset.colour)||COLOURS[img.dataset.colour]||COLOURS[DEFAULTS[img.dataset.bag]]||COLOURS.White,print)};
  let moved=0;
@@ -72,6 +72,14 @@ async function spin(img){
  spins.add(s);watcher.observe(canvas);
 }
 let last=0,next=0,star=null,rest=0;
+// a new bag is made in small steps, one in each frame: the model, its print on the graphics chip, then the picture
+function prepare(s){
+ const fresh=!models.has(s.key),m=model(s);if(fresh)return false;
+ if(!m.maps){m.maps=new Set();m.bag.traverse(o=>{if(o.material?.map)m.maps.add(o.material.map);});}
+ for(const map of m.maps){m.maps.delete(map);studio.renderer.initTexture(map);return false;}
+ if(!studio.warm){studio.warm="busy";const {holder,renderer,camera,scene}=studio;holder.clear();holder.add(m.bag);Promise.race([renderer.compileAsync(holder,camera,scene).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{studio.warm="yes";});}
+ return studio.warm==="yes";
+}
 function draw(s){
  const {renderer,scene,camera,place,holder}=studio,m=model(s);
  holder.clear();holder.add(m.bag);holder.rotation.y=s.angle;place(m.bag,s.angle,camera);
@@ -86,7 +94,7 @@ function turn(now){
   if(!s.canvas.isConnected){watcher.unobserve(s.canvas);spins.delete(s);continue;}
   if(!s.visible)continue;
   if(s.dirty){
-   if(s.drawn)draw(s);else if(!built){built=true;draw(s);}else waiting=true; // at most one new bag per frame
+   if(s.drawn)draw(s);else{waiting=true;if(!built&&now>=scrolling){built=true;if(prepare(s)){draw(s);s.canvas.previousElementSibling?.style.setProperty("opacity",0);}}} // at most one new bag at a time, and none during scrolling
   }else if(!calm&&s.drawn&&onScreen(s.canvas))todo.push(s);
  }
  if(now>=scrolling&&todo.length){
@@ -99,13 +107,12 @@ function turn(now){
  if(waiting||todo.length)requestAnimationFrame(turn);else turning=false;
 }
 function develop(img){
- const key=img.dataset.bag+"|"+img.dataset.colour;if(img.dataset.done===key)return;
+ const key=img.dataset.bag+"|"+img.dataset.colour;if(img.dataset.done===key||!img.isConnected)return;
  if(img.closest(".bag-pic,[data-spin]")){img.dataset.done=key;spin(img).catch(err=>{img.style.opacity="";console.warn("3D bag unavailable",err);});return;}
  try{img.src=photo(img.dataset.bag,img.dataset.colour||DEFAULTS[img.dataset.bag]);img.dataset.done=key;}catch(err){console.warn("Bag photo unavailable",err);}
 }
-// one photo per frame keeps the phone responsive
+// one bag per frame keeps the phone responsive; near.js says which bags are about to be seen
 const queue=new Set();let busy=false;
 function pump(){const img=queue.values().next().value;if(!img){busy=false;return;}queue.delete(img);develop(img);requestAnimationFrame(pump);}
-function scan(){document.querySelectorAll("img[data-bag]").forEach(i=>{if(i.dataset.done!==i.dataset.bag+"|"+i.dataset.colour)queue.add(i);});if(!busy&&queue.size){busy=true;requestAnimationFrame(pump);}}
-new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-bag","data-colour"]});
-scan();
+function ask(img){queue.add(img);if(!busy){busy=true;requestAnimationFrame(pump);}}
+export {ask as develop};

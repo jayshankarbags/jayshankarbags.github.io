@@ -1,8 +1,8 @@
 // The catalogue as a real 3D notebook: wire binding, sheets that bend when they turn, and a 3D bag that rises from each bag page.
 // The pages are drawn from SITE, so bags, rates, colours and photos changed in the admin page also change here.
 // Phone: one page fills the screen and every sheet has one page. Wide screen: an open book with pages on both sides.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
 
 const $=id=>document.getElementById(id),stage=$("book"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const W=900,H=1200,PW=3,PH=4,GAP=.1,THICK=.02; // page picture in pixels, page in 3D units

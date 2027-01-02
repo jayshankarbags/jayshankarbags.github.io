@@ -1,7 +1,7 @@
 // The top of the home page: 3D bags hang on a steel rail that runs away from the visitor. The next bag comes in from the right,
 // the others move back into the distance, and every bag swings on its hook when the rail moves.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import {makeBag,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
 import {shop} from "./rail-shop.js?v=1";
 
 const $=id=>document.getElementById(id),box=$("line-up"),stage=$("line-stage"),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,13 +25,15 @@ function show(i){
  if(!calm)for(const el of [name,n]){el.classList.remove("roll");void el.offsetWidth;el.classList.add("roll");}
 }
 
+const rested=()=>new Promise(r=>setTimeout(r)); // lets taps and scrolling through between two heavy jobs
 async function start(){
  await Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.outputColorSpace=THREE.SRGBColorSpace;
- let sharp=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(sharp);
+ const phone=innerWidth<861,weak=phone&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);
+ let sharp=Math.min(devicePixelRatio||1,weak?1.5:2);renderer.setPixelRatio(sharp);
  const scene=new THREE.Scene();addLights(THREE,scene,renderer);renderer.shadowMap.enabled=false;scene.onBeforeRender=()=>{};
  const camera=new THREE.PerspectiveCamera(30,1,.1,60),el=renderer.domElement;el.setAttribute("role","img");
- const phone=innerWidth<861;
+ await rested();
 
  // ---- the rail: D is one step from a bag to the bag behind it
  const D=new THREE.Vector3(-1.72,0,-2.5),RAIL=1.95,steel=new THREE.MeshStandardMaterial({color:"#cfd5da",metalness:.9,roughness:.24,envMapIntensity:1.5});
@@ -59,14 +61,21 @@ async function start(){
    else{const r=add(rod,hangs,0,-.06-(drop-.18)/2,0);r.scale.y=drop-.16;const l=add(low,hangs,0,-drop+.045,0);l.rotation.set(0,Math.PI/2,Math.PI*.95);}
    return {swing,holder,hangs};
  }
- function hang(){
-  for(const h of hung){disposeBag(h.holder);h.mover.removeFromParent();h.shadow.material.dispose();}
-  hung=looks.map(({p,hex})=>{
+ // the bags are made one by one; the old ones (or the picture) stay until all are done
+ let order=0;const away=list=>{for(const h of list){disposeBag(h.holder);h.mover.removeFromParent();h.shadow.material.dispose();}};
+ async function hang(){
+  const mine=++order,list=[];
+  for(const {p,hex} of looks){
    const mover=new THREE.Group(),{swing,holder}=build(p.shape,hex,phone?640:1024);
-   mover.add(swing);scene.add(mover);
+   mover.add(swing);
    const shadow=new THREE.Mesh(sgeo,new THREE.MeshBasicMaterial({map:smap,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;mover.add(shadow);shadow.position.y=-RAIL-1.42;
-   return {mover,swing,holder,shadow,a:0,v:0,up:0,side:Math.random()*6};
-  });dirty=true;
+   list.push({mover,swing,holder,shadow,a:0,v:0,up:0,side:Math.random()*6});await rested();
+   const maps=new Set();holder.traverse(o=>{if(o.material?.map)maps.add(o.material.map);});for(const m of maps){renderer.initTexture(m);await rested();}
+   if(mine!==order){away(list);return false;}
+  }
+  await Promise.race([renderer.compileAsync(list[0].mover,camera,scene).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+  if(mine!==order){away(list);return false;}
+  away(hung);hung=list;for(const h of hung)scene.add(h.mover);dirty=true;return true;
  }
  const depth=i=>{const n=looks.length;return ((pos-i+1.25)%n+n)%n-1.25;};
  function place(t){
@@ -140,7 +149,7 @@ async function start(){
  $("line-next").addEventListener("click",()=>to(1));$("line-back").addEventListener("click",()=>to(-1));
  const pause=$("line-pause"),mark=()=>{pause.setAttribute("aria-pressed",paused);};pause.addEventListener("click",()=>{paused=!paused;last=performance.now();mark();});mark();
 
- hang();resize();el.setAttribute("aria-label",say("3D bags hanging on a rail"));place(0);renderer.render(scene,camera);
+ resize();await hang();el.setAttribute("aria-label",say("3D bags hanging on a rail"));place(0);renderer.render(scene,camera);
  stage.prepend(el);box.classList.add("ready");new ResizeObserver(resize).observe(stage);
  let first=true;SITE.onChange(()=>{if(first){first=false;return;}const key=looks.map(l=>l.p.id+l.hex).join();list();if(!looks.length)return;if(looks.map(l=>l.p.id+l.hex).join()!==key){pos=0;goal=null;hang();}now=-1;show(front());});
  requestAnimationFrame(tick);

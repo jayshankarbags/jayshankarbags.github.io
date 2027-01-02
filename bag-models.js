@@ -23,8 +23,11 @@ const WEDDING={top:"॥ श्री गणेशाय नमः ॥",title:"�
 const SIGN='"Yatra One","Tiro Devanagari Marathi",serif',BOLD='Anton,Impact,sans-serif',BODY='Mukta,"Noto Sans Devanagari",sans-serif';
 // Canvas text needs the web fonts first; a slow network must not block the 3D view.
 // Each page script waits for this itself. Waiting here instead makes Safari run the page script too early.
+// The letters on the bags come with the 3D code, so that pages without 3D do not download them.
+const LETTERS="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Outfit:wght@700&family=Tiro+Devanagari+Marathi&family=Yatra+One&family=Anton&family=Mukta:wght@400;700&display=swap";
+const letters=new Promise(r=>{const l=document.createElement("link");l.rel="stylesheet";l.href=LETTERS;l.onload=l.onerror=r;document.head.append(l);});
 export const fontsReady=Promise.race([new Promise(r=>setTimeout(r,2500)),
- Promise.all([["40px "+SIGN,SHOP.name+WEDDING.title+WEDDING.names],["40px "+BOLD,"ABC 0123"],["700 40px "+BODY,WEDDING.top+WEDDING.foot],["700 40px "+BODY,SHOP.address]].map(f=>document.fonts.load(...f))).catch(()=>{})]);
+ letters.then(()=>Promise.all([["40px "+SIGN,SHOP.name+WEDDING.title+WEDDING.names],["40px "+BOLD,"ABC 0123"],["700 40px "+BODY,WEDDING.top+WEDDING.foot],["700 40px "+BODY,SHOP.address]].map(f=>document.fonts.load(...f)))).catch(()=>{})]);
 
 // iPhone Safari can measure Marathi and Hindi text on a canvas as zero wide, which pushes it off the bag.
 // So this text is drawn once on a spare canvas, its real edges are found, and it is placed with those.
@@ -400,6 +403,7 @@ function studioRoom(THREE,renderer){
 }
 // A photo studio: soft boxes that the glossy bag reflects, a main lamp with real shadows and a light from behind.
 export function addLights(THREE,scene,renderer){
+ renderer.debug.checkShaderErrors=false; // asking for errors makes the page wait for the graphics chip
  scene.add(new THREE.HemisphereLight(0xffffff,0xa59e95,.9));
  const key=new THREE.DirectionalLight(0xfff8ee,2.5);key.position.set(-5.4,5.6,4);scene.add(key);
  const fill=new THREE.DirectionalLight(0xffffff,.95);fill.position.set(4.6,2,6);scene.add(fill); // keeps the true colour when the bag faces right

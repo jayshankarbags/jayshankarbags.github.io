@@ -1,9 +1,10 @@
 // The stage at the top of the home page: type a shop name and it is printed on a 3D bag at once.
 // The same name, colour and design open on the product page through the "Use this design" button.
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=22";
-import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=7";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import {makeBag,makeStand,disposeBag,addLights,fontsReady} from "./bag-models.js?v=23";
+import {CLOTH,FONTS,ORDER,letters,ownPalette,pick,second} from "./design-parts.js?v=8";
 await fontsReady;
+const rested=()=>new Promise(r=>setTimeout(r)); // lets taps and scrolling through between two heavy jobs
 
 const $=id=>document.getElementById(id),box=$("live");
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,TURN=Math.PI*2,REST=-.4;
@@ -16,7 +17,7 @@ let sharp=Math.min(devicePixelRatio||1,2),slow=0,still=false;
 renderer.setPixelRatio(sharp);renderer.outputColorSpace=THREE.SRGBColorSpace;
 const el=renderer.domElement,stage=$("live-stage");
 el.setAttribute("role","img");el.setAttribute("aria-label","3D bag with your shop name. Drag to rotate.");
-const scene=new THREE.Scene();addLights(THREE,scene,renderer);
+await rested();const scene=new THREE.Scene();addLights(THREE,scene,renderer);await rested();
 const camera=new THREE.PerspectiveCamera(30,1,.1,100),place=makeStand(THREE,scene),holder=new THREE.Group();scene.add(holder);
 
 let angle=REST,speed=0,x=null,touched=0,last=0,seen=true,spin=null;
@@ -107,7 +108,9 @@ $("live-form").addEventListener("submit",e=>{e.preventDefault();$("live-name").b
 $("live-more").addEventListener("click",()=>{state.style=(state.style+1)%24;change();});
 
 const resize=()=>{const w=stage.clientWidth||360,h=stage.clientHeight||360;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw();};
-SITE.onChange(()=>{options();build();draw();});
+let first=true;SITE.onChange(()=>{options();build();if(first){first=false;return;}draw();});
+await rested();for(const m of new Set(holder.children[0].children.map(o=>o.material?.map).filter(Boolean))){renderer.initTexture(m);await rested();}
+await renderer.compileAsync(holder,camera,scene).catch(()=>{});
 $("live-more").hidden=!name();
 stage.querySelector("img")?.remove();stage.prepend(el);box.classList.add("ready");
 resize();new ResizeObserver(resize).observe(stage);

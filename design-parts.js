@@ -1,5 +1,5 @@
 // Colours, letters and layouts of the ready bag designs. Used by the design tool (auto-design.js) and the live bag on the home page (live-bag.js).
-import {contrast} from "./bag-models.js?v=22";
+import {contrast} from "./bag-models.js?v=23";
 
 export const CLOTH={Red:"#a61b1b",Maroon:"#6d1a24",Orange:"#c2410c",Yellow:"#f2c417",Green:"#14603a",Blue:"#1c3f94",Purple:"#5b2a78",Pink:"#b0205f",Black:"#1b1d22",White:"#ffffff","Milky White":"#f4f0e5",Brown:"#8b5a2b"};
 export const FONTS={Arial:'"Mukta","Noto Sans Devanagari",sans-serif',Georgia:'"Playfair Display","Tiro Devanagari Marathi",serif',Verdana:'"Outfit","Mukta",sans-serif',Impact:'"Anton","Yatra One",sans-serif',Sign:'"Yatra One","Tiro Devanagari Marathi",serif'};
